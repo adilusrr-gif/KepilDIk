@@ -9,27 +9,20 @@
 <style>
 /* ---------- Design tokens ---------- */
 :root{
-  --bg:#F2F4EB; --paper:#FFFFFE; --surface:#F8FAF3;
-  --ink:#121D16; --muted:#48544D; --muted-soft:#5C6960;
-  --line:#DBE1D1; --line-strong:#C2CBB6;
-  --green-900:#022826; --green-700:#0E5443; --green-600:#00A874; --green-100:#DFF5EC;
-  --warning-bg:#FFF3DC; --warning-ink:#6B3C0C; --warning-line:#E4CC9D;
-  --danger:#9C301F;
-  --radius-sm:8px; --radius-md:12px; --radius-lg:18px;
-  --shadow-sm:0 1px 2px rgba(18,29,22,.05), 0 1px 1px rgba(18,29,22,.04);
-  --shadow-md:0 10px 28px -12px rgba(18,29,22,.22);
-  --shadow-lg:0 24px 56px -20px rgba(18,29,22,.28);
+  --radius-sm:8px; --radius-md:14px; --radius-lg:20px;
+  --shadow-sm:0 2px 4px rgb(96 83 56 / 4%);
+  --shadow-md:0 8px 24px -14px rgb(96 83 56 / 23%);
   --sans:Inter,"Segoe UI",Arial,sans-serif; --serif:"PT Serif",Georgia,serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
-a{color:var(--green-700)}
+a{color:var(--green)}
 button,input,select,textarea{font:inherit}
 h1,h2,h3,p{margin:0}
 h1,h2,h3{line-height:1.14}
-h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.03em;color:var(--green-900)}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.03em;color:var(--ink)}
 h3{font-size:1rem;font-weight:650}
 .wrap{width:min(1192px,calc(100% - 64px));margin:auto}
 .muted{color:var(--muted)}
@@ -38,76 +31,108 @@ h3{font-size:1rem;font-weight:650}
 .icon svg{width:100%;height:100%}
 
 /* ---------- Buttons & form controls ---------- */
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.62rem 1.05rem;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper);color:var(--green-700);cursor:pointer;text-decoration:none;font-weight:600;line-height:1.3;box-shadow:var(--shadow-sm)}
-button:hover:not(:disabled),.btn:hover{background:var(--green-100);border-color:#9EB092;color:var(--green-900)}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.62rem 1.05rem;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper);color:var(--green);cursor:pointer;text-decoration:none;font-weight:600;line-height:1.3;box-shadow:var(--shadow-sm)}
+button:hover:not(:disabled),.btn:hover{background:var(--mint);border-color:var(--mint-edge);color:var(--ink)}
 button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
-button.primary,.btn.primary{background:var(--green-700);border-color:var(--green-700);color:#fff;box-shadow:0 1px 2px rgba(14,58,40,.3)}
-button.primary:hover:not(:disabled),.btn.primary:hover{background:var(--green-900);border-color:var(--green-900);color:#fff}
+:is(button.primary,.btn.primary,#document-sign,#document-issue){background:var(--green) var(--primary-fill);border-color:var(--green);color:var(--on-green);box-shadow:0 2px 6px #16443322}
+:is(button.primary,.btn.primary,#document-sign,#document-issue):hover:not(:disabled){background:var(--green-hover);border-color:var(--green-hover);color:var(--on-green)}
 button.ghost{background:transparent;border-color:transparent;box-shadow:none;padding-inline:.4rem;color:var(--muted)}
-button.ghost:hover:not(:disabled){background:var(--green-100);color:var(--green-900)}
+button.ghost:hover:not(:disabled){background:var(--mint);color:var(--ink)}
 .small{min-height:34px;font-size:.84rem;padding:.4rem .75rem}
 label{display:block;font-size:.86rem;font-weight:650;color:var(--ink);min-width:0}
-input,textarea,select{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:7px;padding:.6rem .7rem;margin:.35rem 0 0;color:var(--ink);background:#fff;line-height:1.4;transition:border-color .15s,box-shadow .15s}
+input,textarea,select{width:100%;min-width:0;border:1px solid var(--field-line);border-radius:7px;padding:.6rem .7rem;margin:.35rem 0 0;color:var(--ink);background:var(--paper);line-height:1.4;transition:border-color .15s,box-shadow .15s}
 textarea{resize:vertical;min-height:64px}
-input:hover,textarea:hover,select:hover{border-color:#9EB092}
-input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #86B85C;outline-offset:2px}
-input:focus,textarea:focus,select:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(28,122,82,.14)}
+input:hover,textarea:hover,select:hover{border-color:var(--mint-edge)}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgb(0 100 70 / 14%)}
 @media(prefers-reduced-motion:no-preference){button,.btn,input,textarea,select,.chev{transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s,transform .2s}}
 
-/* ---------- Top bar ---------- */
+/* ---------- Shared workspace header ---------- */
 .bar{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
-.bar .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;font-weight:700;font-size:1.22rem;letter-spacing:-.04em;color:var(--ink)}
-.mark{width:34px;height:34px;flex:none;display:block;object-fit:contain}
-.role-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.86rem;font-weight:600;color:var(--green-900);background:var(--green-100);border-radius:99px;padding:.4rem .8rem}
-.dot{width:7px;height:7px;flex:none;display:inline-block;background:var(--green-600);border-radius:100%}
+.bar .wrap{height:68px;display:flex;align-items:center;gap:1.2rem}
+.brand{display:inline-flex;align-items:center;gap:.55rem;text-decoration:none;font:600 1.36rem/1 var(--sans);letter-spacing:-.055em;color:var(--ink)}
+.mark{width:34px;height:34px;display:block;object-fit:contain}
+.role-tag{display:flex;align-items:center;gap:.55rem;border-left:1px solid var(--line-strong);padding-left:1.15rem;color:var(--muted);font-size:.85rem}
+.bar .profile-entry{margin-left:auto;border-radius:99px;box-shadow:none;padding:.4rem .9rem;background:var(--surface)}
 
 /* ---------- Cards ---------- */
 .card{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper);padding:clamp(1.1rem,2.4vw,1.75rem);box-shadow:var(--shadow-sm)}
 details{border-top:1px solid var(--line);padding-top:1rem}
-summary{font-weight:650;cursor:pointer;color:var(--green-700);list-style:none}
+summary{font-weight:650;cursor:pointer;color:var(--green);list-style:none}
 summary::-webkit-details-marker{display:none}
-.chev{width:18px;height:18px;flex:none;display:inline-grid;place-items:center;color:var(--green-700);transition:transform .2s}
+.chev{width:18px;height:18px;flex:none;display:inline-grid;place-items:center;color:var(--green);transition:transform .2s}
 [open]>summary .chev{transform:rotate(180deg)}
 
-/* ---------- Landing ---------- */
-.landing{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:6%;padding:clamp(3rem,7vw,6rem) 0 3.6rem}
-.kicker{display:flex;align-items:center;gap:.6rem;font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--green-700)}
-.kicker:before{content:"";width:1.7rem;border-top:2px solid var(--green-600)}
-.landing h1{font-size:clamp(2.9rem,5vw,4.6rem);line-height:1.06;margin:1.15rem 0 1.3rem}
-.intro{font-size:clamp(1rem,1.5vw,1.14rem);color:var(--muted);max-width:33rem;line-height:1.6}
-.cta{display:flex;align-items:center;gap:1rem;margin:1.9rem 0 .8rem;flex-wrap:wrap}
-.cta button{min-height:50px;padding-inline:1.35rem;font-size:1rem}
-.trust-row{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.2rem 0 0;padding:0;list-style:none}
-.trust-row li{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted-soft);font-weight:500}
-.trust-row .icon{color:var(--green-600)}
-
-.preview{background:linear-gradient(165deg,#DDEBD0,#CFE3C0);border-radius:var(--radius-lg);padding:clamp(18px,3vw,36px);position:relative;isolation:isolate;overflow:hidden;box-shadow:var(--shadow-md)}
-.preview:before{content:"";position:absolute;inset:0;opacity:.22;background-image:radial-gradient(circle,#8CA583 1px,transparent 1.4px);background-size:22px 22px;z-index:-1}
-.sheet{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:clamp(1.15rem,2.4vw,1.9rem);overflow:hidden}
-.sheet:before{content:"";position:absolute;background:var(--green-700);inset:0 auto 0 0;width:5px}
-.sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.9rem;font-size:.78rem;color:var(--muted-soft);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-.sheet-heading .pill{background:var(--warning-bg);color:var(--warning-ink)}
-.preview h2{font-size:clamp(1.45rem,2.6vw,1.85rem);margin:1.2rem 0 1.1rem;color:var(--ink)}
-.sample-row{display:flex;justify-content:space-between;gap:1rem;margin:.6rem 0;font-size:.89rem}
-.sample-row strong{text-align:right;font-weight:650}
-.sample-total{border-top:1px solid var(--line);margin-top:1.1rem;padding-top:.95rem;align-items:center}
-.price{font-family:var(--serif);font-size:1.55rem;color:var(--green-900)}
-
-.how{border-top:1px solid var(--line);padding:3rem 0}
-.section-title{font-size:1.9rem;margin-bottom:.4rem}
-.section-sub{color:var(--muted);max-width:40rem;margin-bottom:1.8rem}
-.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
-.how-step{position:relative;padding:1.4rem 1.3rem 1.3rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper);box-shadow:var(--shadow-sm)}
-.how-num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--green-100);color:var(--green-900);font-family:var(--serif);font-weight:700;margin-bottom:.8rem}
-.how-step h3{font-size:1.05rem;margin-bottom:.4rem}
-.how-step p{color:var(--muted);font-size:.9rem;line-height:1.55}
-
-.invites{border-top:1px solid var(--line);padding:2.6rem 0 3.6rem}
-.invites h2{font-size:1.9rem}
-.invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem}
+/* ---------- Cabinet and folders ---------- */
+.desk-heading{display:flex;align-items:end;justify-content:space-between;gap:2rem;padding:clamp(2rem,4.4vw,4rem) 0 clamp(1.45rem,2.4vw,2.25rem)}
+.desk-heading h1{font-size:clamp(2.9rem,5.35vw,4.75rem);line-height:.99;letter-spacing:-.045em}
+.desk-heading p{max-width:33ch;color:var(--muted);font-size:1rem;line-height:1.5;margin:0 0 .15rem}
+.workspace-folders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:0 clamp(1rem,1.8vw,1.5rem)}
+.workspace-module{display:contents}
+.folder-stage,.module-content{min-width:0;background:var(--paper);border:1px solid var(--line-strong);border-radius:var(--radius-lg)}
+.folder-stage{position:relative;isolation:isolate;grid-row:1;overflow:hidden;box-shadow:var(--shadow-sm);scroll-margin-top:85px}
+#room-stage{grid-column:1}
+#folder-stage{grid-column:2}
+.module-content{grid-column:1/-1;grid-row:2;margin-top:1.2rem;padding:clamp(1rem,2.5vw,2rem);scroll-margin-top:82px}
+.folder-stage:focus-within{outline:3px solid var(--green);outline-offset:3px}
+.folder-stage:has(:focus:not(:focus-visible)){outline:none}
+.folder-scene{position:relative;display:grid;place-items:center;overflow:hidden;height:clamp(172px,15.2vw,215px);border-bottom:1px solid var(--line);background-color:var(--bg);background-image:linear-gradient(100deg,transparent 35%,rgb(255 253 246 / 45%) 70%,transparent),radial-gradient(circle at center, rgb(96 83 56 / 13%) .7px,transparent 1px);background-size:auto,9px 9px}
+.folder-object{position:relative;width:clamp(170px,15.2vw,218px);height:clamp(108px,9.6vw,139px);perspective:650px;transform:rotate(-7deg);color:var(--ink);--cover-top:var(--mint);--cover-bottom:var(--mint-edge);--edge:color-mix(in srgb,var(--green) 65%,var(--mint));--folder-back:color-mix(in srgb,var(--mint-edge) 75%,var(--green))}
+.folio-back,.folio-leaf,.folio-cover{position:absolute;border-radius:4px 8px 7px 5px}
+.folio-back{inset:0;background:var(--folder-back);border:1px solid var(--edge);box-shadow:3px 13px 13px -9px #4d533666,0 3px 4px #4d53361f}
+.folio-back:before{content:"";position:absolute;bottom:calc(100% - 1px);left:-1px;width:40%;height:12px;background:var(--folder-back);border:1px solid var(--edge);border-bottom:0;border-radius:6px 9px 0 0;transform:skew(14deg);transform-origin:left bottom}
+.folio-leaf{inset:0 6px 3px;background:var(--paper);border:1px solid var(--line);box-shadow:0 1px 2px #676b4a2b}
+.leaf-rear{transform:translate(1px,-9px) rotate(2deg);background:var(--surface)}
+.leaf-front{transform:translate(-1px,-5px) rotate(-1deg)}
+.sheet-lines{position:absolute;inset:14% 12%;border-top:3px solid var(--line-strong);background:repeating-linear-gradient(0deg,transparent 0 7px,var(--line) 7px 8px)}
+.folio-cover{inset:8px 0 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:14px 19px 13px;background:linear-gradient(125deg,var(--cover-top),var(--cover-bottom));border:1px solid var(--edge);border-top-color:color-mix(in srgb,var(--cover-top),white 36%);box-shadow:inset 0 1px 2px #fffffe54,0 3px 4px #585f461a;transform-origin:bottom;backface-visibility:hidden}
+.folio-cover:after{content:"";position:absolute;inset:auto 0 4px;border-top:1px solid color-mix(in srgb,var(--edge),transparent 45%);box-shadow:0 1px #fff4}
+.cover-symbol{width:28px;height:28px;color:color-mix(in srgb,var(--ink),var(--cover-top) 22%)}
+.cover-symbol svg{display:block;width:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.cover-type{font:italic clamp(23px,2.2vw,30px)/1 var(--serif);letter-spacing:-.045em;text-shadow:0 1px #fff6}
+.folio-paperclip{position:absolute;right:18px;top:-5px;width:11px;height:37px;border:2px solid var(--field-line);border-bottom-color:var(--green-dark);border-radius:8px;transform:rotate(3deg);box-shadow:inset 1px 0 var(--paper),1px .5px #fff8,1px 1px 2px #5962454a}
+.archive-folio{--cover-top:var(--surface);--cover-bottom:var(--line);--edge:var(--field-line);--folder-back:var(--line-strong);transform:rotate(6deg)}
+.archive-folio .folio-back:before{left:auto;right:6px}
+.archive-folio .leaf-rear{transform:translate(-1px,-10px) rotate(-2deg)}
+.folio-band{position:absolute;top:3px;right:14%;width:9px;bottom:-1px;background:repeating-linear-gradient(0deg,var(--green-dark) 0 1px,var(--green) 1px 2px);border-radius:2px;box-shadow:1px 0 2px #58654b69,inset 1px 0 var(--field-line)}
+.module-caption{padding:clamp(1.15rem,2.15vw,1.85rem);display:flex;flex-direction:column;align-items:flex-start}
+.module-caption h2{font-size:clamp(1.6rem,2.55vw,2.28rem);line-height:1.15}
+.module-caption p{color:var(--muted);margin:.52rem 0 1rem;max-width:41ch;min-height:3em;font-size:.96rem;line-height:1.5}
+.folder-toggle,.folder-toggle:hover:not(:disabled){border:0;padding:0;min-height:36px;box-shadow:none;background:transparent;color:var(--green);font-size:.88rem;gap:.65rem}
+.folder-toggle:after{content:"";position:absolute;inset:0;cursor:pointer}
+.folder-toggle:focus-visible{outline:0}
+.toggle-icon{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--mint);font:1.03rem/1 var(--sans)}
+.folder-stage:hover,.folder-is-open{border-color:var(--green)}
+.folder-is-open .toggle-icon{transform:rotate(180deg)}
+.folder-is-open .folio-cover{transform:rotateX(-39deg)}
+.folder-is-open .leaf-front{transform:translate(-2px,-14px) rotate(-3deg)}
+.folder-is-open .leaf-rear{transform:translate(2px,-17px) rotate(4deg)}
+.folder-is-open .folio-band{transform:translateX(9px) rotate(4deg)}
+.folder-is-open .folio-paperclip{transform:translateY(-8px) rotate(6deg)}
+@media (prefers-reduced-motion:no-preference){
+  .folder-object,.folio-cover,.folio-leaf,.folio-band,.folio-paperclip,.toggle-icon{transition:transform .36s ease}
+  .folder-stage:hover .room-folio{transform:translateY(-3px) rotate(-5deg)}
+  .folder-stage:hover .archive-folio{transform:translateY(-3px) rotate(4deg)}
+}
+.create-box,.content-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.content-heading{margin-bottom:1rem}
+.content-heading h3,.create-box h3,.invites>h3{font:500 clamp(1.4rem,2vw,1.75rem)/1.2 var(--serif);color:var(--ink);letter-spacing:-.025em}
+#history-count{color:var(--muted);font-size:.85rem}
+.create-box p,.invites>p{font-size:.92rem;color:var(--muted);margin-top:.3rem}
+.invites{border-top:1px solid var(--line);padding-top:1.4rem;margin-top:1.3rem}
+.invite-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.invite-grid .card{background:var(--surface);box-shadow:none}
 .invite-grid .actions{margin-top:.75rem}
 .invite-url{font-family:ui-monospace,monospace;font-size:.8rem}
+.desk-guide{margin:clamp(2rem,4vw,3.5rem) 0;display:grid;grid-template-columns:minmax(180px,.66fr) minmax(0,2fr);border-top:1px solid var(--line-strong);border-bottom:1px solid var(--line-strong);padding:1.5rem 0;gap:clamp(1.2rem,3vw,3rem);align-items:center}
+.desk-guide img{display:block;width:100%;height:clamp(165px,14vw,215px);object-fit:cover;border-radius:var(--radius-md)}
+.guide-copy h2{font-size:clamp(1.7rem,2.45vw,2.2rem)}
+.guide-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.15rem;margin:1.2rem 0 0;padding:0;list-style:none;counter-reset:steps}
+.guide-steps li{counter-increment:steps}
+.guide-steps li:before{content:counter(steps,decimal-leading-zero);display:block;font-variant-numeric:tabular-nums;color:var(--green);font-size:.73rem;margin-bottom:.45rem;font-weight:650}
+.guide-steps h3{font-size:.92rem;font-weight:650}
+.guide-steps p{font-size:.83rem;line-height:1.5;color:var(--muted);margin-top:.35rem}
+.kicker{display:flex;align-items:center;gap:.6rem;font-size:.75rem;font-weight:650;letter-spacing:.08em;text-transform:uppercase;color:var(--green)}
 .actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
 .message{min-height:0;margin:.55rem 0;font-size:.89rem;overflow-wrap:anywhere}
 .message:empty{display:none}
@@ -116,20 +141,38 @@ summary::-webkit-details-marker{display:none}
 .foot .wrap{padding:1.2rem 0;color:var(--muted-soft);font-size:.78rem}
 
 /* ---------- Room: header & stepper ---------- */
-.room{padding:2.1rem 0}
-.room-head{display:flex;align-items:end;justify-content:space-between;gap:1.5rem;margin:0 0 1.1rem;flex-wrap:wrap}
-.room-head h1{font-size:clamp(2.1rem,4vw,3.2rem);margin:.4rem 0}
-.pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid transparent;border-radius:99px;padding:.3rem .75rem;font-size:.8rem;color:var(--green-900);font-weight:650;background:var(--green-100);white-space:nowrap}
-.stepper{display:flex;flex-wrap:wrap;gap:0;list-style:none;margin:0 0 1.5rem;padding:.25rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
-.stepper li{flex:1 1 0;display:flex;align-items:center;gap:.6rem;padding:.65rem .9rem;border-radius:9px;min-width:11rem}
-.step-num{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--line);color:var(--muted-soft)}
-.step-label{font-size:.86rem;font-weight:650;color:var(--muted-soft);line-height:1.3}
-.stepper li.is-done .step-num{background:var(--green-700);color:#fff}
-.stepper li.is-done .step-num .icon{width:.75em;height:.75em}
-.stepper li.is-done .step-label{color:var(--green-700)}
-.stepper li.is-current{background:var(--green-100)}
-.stepper li.is-current .step-num{background:var(--green-700);color:#fff}
-.stepper li.is-current .step-label{color:var(--green-900)}
+.room{padding:1.5rem 0}
+.room-back{display:inline-flex;align-items:center;gap:.5rem;min-height:40px;text-decoration:none;color:var(--green);font-size:.88rem;font-weight:600}
+.room-back:hover{text-decoration:underline}
+.room-head{display:flex;align-items:end;justify-content:space-between;gap:1rem;margin:1rem 0 1.5rem}
+.room-head>div{min-width:0}
+.room-head h1{overflow-wrap:anywhere;font-size:clamp(2.5rem,4.6vw,4.1rem);margin:.3rem 0 .4rem;line-height:1.08}
+.room-head .kicker{letter-spacing:.065em}
+.room-head p{font-size:.95rem}
+.pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--line);border-radius:99px;padding:.3rem .75rem;font-size:.8rem;color:var(--ink);font-weight:600;background:var(--mint);text-align:center}
+.pill[data-status="empty"]{background:var(--surface);color:var(--muted)}
+.pill[data-status="submitted"],.pill[data-status="changes_requested"]{background:var(--warning-bg);color:var(--warning-ink);border-color:var(--warning-line)}
+.stepper{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));list-style:none;margin:0 0 1.5rem;padding:0;gap:.8rem}
+.stepper li{display:flex;align-items:center;gap:.55rem;min-width:0;border-top:3px solid var(--line);padding:.65rem .2rem .2rem}
+.stepper li.is-current,.stepper li.is-done{border-top-color:var(--green)}
+.step-num{display:inline-grid;place-items:center;flex:none;width:24px;height:24px;border-radius:50%;font-size:.75rem;color:var(--muted);background:var(--surface)}
+.step-label{font-size:.85rem;font-weight:600;color:var(--muted);line-height:1.3}
+.stepper li.is-current .step-num,.stepper li.is-done .step-num{color:var(--paper);background:var(--green)}
+.stepper li.is-current .step-label,.stepper li.is-done .step-label{color:var(--ink)}
+.room-preparation{border:1px solid var(--line-strong);border-radius:var(--radius-md);background:var(--paper);margin:0 0 1.4rem;padding:0 clamp(1rem,2.3vw,1.75rem)}
+.room-preparation .qualification{margin:0;padding:0;border:0;box-shadow:none;border-radius:0}
+.room-preparation .qualification + .qualification{border-top:1px solid var(--line)}
+.room-preparation .qualification summary{min-height:64px;padding:.75rem 0}
+.room-preparation .qualification summary .title-group{flex-wrap:wrap}
+.room-preparation .qualification summary>span[aria-hidden]{display:none}
+.room-preparation .qualification summary:after{content:"";flex:none;width:8px;height:8px;border:solid var(--green);border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:5px}
+.room-preparation .qualification[open] summary:after{transform:rotate(225deg)}
+.room-preparation .qualification[open]{padding-bottom:1rem}
+.room-preparation .q-body{margin-top:0}
+#workflow-documents{width:100%;margin:0 0 1.5rem;padding:clamp(1rem,2.4vw,1.75rem);background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);overflow-wrap:anywhere}
+#workflow-documents h2{font-size:clamp(1.45rem,2.3vw,1.85rem)}
+#workflow-documents p:not(:empty),#workflow-documents section{margin-top:.6rem}
+#workflow-documents p{font-size:.92rem}
 
 .room-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:1.1rem;align-items:start}
 .stack{display:grid;gap:1.1rem}
@@ -137,7 +180,7 @@ summary::-webkit-details-marker{display:none}
 .panel-header h2,.draft h2{font-size:1.55rem}
 .item{border:0;border-top:1px solid var(--line);padding:.9rem 0 .5rem;margin:1rem 0;min-width:0}
 .item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
-.item-head h3{color:var(--green-700);font-size:.95rem}
+.item-head h3{color:var(--green);font-size:.95rem}
 .numeric{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:.65rem;margin:.65rem 0}
 .end-actions{padding-top:.9rem;margin-top:.9rem;border-top:1px solid var(--line);justify-content:space-between}
 .callout{display:flex;gap:.7rem;align-items:flex-start;color:var(--warning-ink);background:var(--warning-bg);border:1px solid var(--warning-line);padding:.8rem 1rem;border-radius:var(--radius-sm);margin:.8rem 0;font-size:.87rem;line-height:1.5}
@@ -152,10 +195,10 @@ summary::-webkit-details-marker{display:none}
 
 /* ---------- Draft document ---------- */
 .draft{padding:0;overflow:hidden}
-.draft-top{background:linear-gradient(135deg,var(--green-900),var(--green-700));color:#fff;padding:1.3rem 1.55rem}
-.draft-top .kicker{color:var(--green-600)}
-.draft-top .kicker:before{border-color:var(--green-600)}
-.draft-top h2{color:#fff}
+.draft-top{position:relative;background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink);padding:1.3rem 4.5rem 1.3rem 1.55rem}
+.draft-top:after{content:"";position:absolute;right:1.5rem;top:50%;width:23px;height:29px;transform:translateY(-50%) rotate(6deg);border:1px solid var(--line-strong);border-radius:2px;background:repeating-linear-gradient(0deg,var(--paper) 0 5px,var(--line) 5px 6px);box-shadow:-3px 3px var(--paper),-4px 4px var(--line-strong)}
+.draft-top .kicker{color:var(--muted);margin-bottom:.3rem}
+.draft-top h2{color:var(--ink)}
 .draft-main{padding:1.2rem 1.55rem 1.4rem}
 .doc-row{border-bottom:1px solid var(--line);padding:.85rem 0}
 .doc-row:last-child{border:0}
@@ -169,20 +212,20 @@ summary::-webkit-details-marker{display:none}
 .scope-table td:nth-child(2),.scope-table td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
 .scope-table th:nth-child(n+2){text-align:right}
 .pending{display:inline-flex;align-items:center;gap:.3rem;margin-top:.25rem;color:var(--warning-ink);background:var(--warning-bg);border-radius:99px;padding:.1rem .55rem;font-size:.72rem;font-weight:650}
-.sum{font-size:1.6rem;font-family:var(--serif);color:var(--green-900)}
+.sum{font-size:1.6rem;font-family:var(--serif);color:var(--ink)}
 .issues{display:flex;gap:.7rem;background:var(--warning-bg);color:var(--warning-ink);border:1px solid var(--warning-line);border-radius:var(--radius-sm);padding:1rem;font-size:.88rem;margin-top:1rem}
 .issues .icon{flex:none;margin-top:.15rem}
 .issues h3{color:var(--warning-ink);text-transform:none;font-size:.95rem;letter-spacing:0;margin-bottom:.3rem}
 
 .approvals{margin:.9rem 0 1.15rem;padding:0;list-style:none;display:grid;gap:.5rem}
 .approvals li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.92rem;border:1px solid var(--line);border-radius:var(--radius-sm);padding:.65rem .9rem;background:var(--surface)}
-.approved{display:inline-flex;align-items:center;gap:.4rem;color:var(--green-700);font-weight:650}
-.approved:before{content:"";width:15px;height:15px;flex:none;display:inline-block;background-color:var(--green-600);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat}
+.approved{display:inline-flex;align-items:center;gap:.4rem;color:var(--green);font-weight:650}
+.approved:before{content:"";width:15px;height:15px;flex:none;display:inline-block;background-color:var(--green);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat}
 
 .other-content{margin:.65rem 0 1rem}
 .other-content p{margin:.3rem 0}
-.other-row{border-left:3px solid var(--green-600);background:var(--surface);border-radius:0 7px 7px 0;padding:.6rem .8rem;margin:.65rem 0}
-.other-row strong{color:var(--green-900)}
+.other-row{border-left:3px solid var(--green);background:var(--surface);border-radius:0 7px 7px 0;padding:.6rem .8rem;margin:.65rem 0}
+.other-row strong{color:var(--ink)}
 .offline{display:flex;align-items:center;gap:.5rem;margin:0 0 .9rem;font-size:.9rem;color:var(--warning-ink);background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:var(--radius-sm);padding:.6rem .85rem}
 .offline:empty{display:none}
 .offline:before{content:"";width:16px;height:16px;flex:none;display:inline-block;background-color:var(--warning-ink);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg>') center/contain no-repeat}
@@ -198,7 +241,7 @@ summary::-webkit-details-marker{display:none}
 .q-full{grid-column:1/-1}
 .q-actions{margin-top:.65rem}
 .q-file{display:inline-block;margin-top:.4rem}
-.q-info{background:var(--surface);border-left:3px solid var(--green-600);border-radius:0 7px 7px 0;padding:.6rem .9rem;margin:.65rem 0;overflow-wrap:anywhere}
+.q-info{background:var(--surface);border-left:3px solid var(--green);border-radius:0 7px 7px 0;padding:.6rem .9rem;margin:.65rem 0;overflow-wrap:anywhere}
 .q-info dt{font-size:.76rem;color:var(--muted-soft);text-transform:uppercase;letter-spacing:.03em;margin-top:.5rem}
 .q-info dt:first-child{margin-top:0}
 .q-info dd{margin:.15rem 0 .3rem;font-weight:500}
@@ -223,31 +266,67 @@ summary::-webkit-details-marker{display:none}
 .manager-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.65rem}
 
 /* ---------- Responsive ---------- */
-@media(max-width:850px){
-  .wrap{width:calc(100% - 36px)}
-  .landing{gap:5%}
-  .how-grid{grid-template-columns:1fr 1fr}
-  .room-grid{grid-template-columns:1fr 1fr;gap:.8rem}
-  .draft-main,.draft-top{padding-inline:1.1rem}
-  .numeric{gap:.35rem}
-  .bar .wrap{height:62px}
-  .stepper{overflow-x:auto}
+@media(max-width:900px){
+  .wrap{width:calc(100% - 40px)}
+  .desk-guide{grid-template-columns:minmax(155px,.48fr) minmax(0,1.5fr);gap:1.2rem}
+  .guide-steps{gap:.85rem}
+  .room-grid{gap:.85rem}
 }
 @media(max-width:710px){
-  .landing,.room-grid,.invite-grid,.how-grid{grid-template-columns:1fr}
-  .landing{gap:2.2rem;padding:2.4rem 0 2rem}
-  .landing h1{font-size:clamp(2.5rem,10vw,3.6rem)}
-  .room{padding:1.3rem 0}
-  .room-head{align-items:start;flex-direction:column;gap:.3rem}
-  .room-head h1{font-size:2.2rem}
-  .room-grid{gap:1rem}
-  .brand{font-size:1.08rem}
-  .bar .role-tag{font-size:.78rem;padding:.3rem .6rem}
-  .sample-row{font-size:.9rem}
-  .numeric{gap:.5rem}
   .wrap{width:calc(100% - 28px)}
-  .stepper{flex-direction:column}
-  .stepper li{min-width:0}
+  .bar .wrap{height:58px;gap:.5rem}
+  .bar .role-tag{display:none}
+  .bar .brand{font-size:1.15rem}
+  .bar .profile-entry{font-size:.77rem}
+  .desk-heading{display:block;padding:1.9rem 0 1.3rem}
+  .desk-heading h1{font-size:clamp(2.55rem,8vw,3.4rem)}
+  .desk-heading p{margin-top:.7rem;max-width:43ch;font-size:.93rem}
+  .workspace-folders{display:block}
+  .workspace-module{display:block;scroll-margin-top:68px}
+  .workspace-module+.workspace-module{margin-top:1rem}
+  .folder-scene{height:143px}
+  .folder-object{width:151px;height:93px}
+  .folio-cover{padding:9px 13px}
+  .cover-symbol{width:20px;height:20px}
+  .cover-type{font-size:22px}
+  .module-caption{padding:1.05rem 1.15rem}
+  .module-caption p{min-height:0;margin:.4rem 0 .55rem;font-size:.88rem}
+  .module-content{margin-top:.65rem}
+  .desk-guide{display:block;padding:1.15rem 0}
+  .desk-guide img{width:100%;height:clamp(130px,41vw,235px);margin-bottom:1.2rem}
+  .guide-steps{grid-template-columns:1fr;gap:1rem}
+  .guide-steps li{display:grid;grid-template-columns:1.5rem 1fr;gap:0 .45rem}
+  .guide-steps li:before{grid-row:1 / span 2;margin:0}
+  .guide-steps p{grid-column:2}
+  .room{padding:1rem 0}
+  .room-head{align-items:start;flex-direction:column;gap:.5rem;margin:.7rem 0 1rem}
+  .room-head h1{font-size:2.3rem}
+  .room-grid,.invite-grid{grid-template-columns:minmax(0,1fr)}
+  .stack,.room-grid{min-width:0;gap:1rem}
+  .numeric{gap:.4rem}
+  .stepper{gap:.35rem}
+  .stepper li{align-items:start;flex-direction:column;gap:.35rem}
+  .step-label{font-size:.73rem;overflow-wrap:anywhere}
+  .qualification summary .title-group{gap:.4rem}
+  .draft-main,.draft-top{padding-inline:1rem}
+  .draft-top{padding-right:3.5rem}
+  .q-fields>label{min-width:0}
+  .module-content{scroll-margin-top:68px}
+}
+@media(max-width:540px){
+  .folder-stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(88px,.95fr)}
+  .module-caption{grid-area:1/1;padding:1rem .85rem}
+  .module-caption h2{font-size:clamp(1.25rem,5.6vw,1.65rem)}
+  .folder-scene{grid-area:1/2;height:100%;border:0;border-left:1px solid var(--line)}
+  .folder-object{width:75%;max-width:125px;height:auto;aspect-ratio:1.46}
+  .folio-cover{inset:5px 0 0;padding:6px 7px 8px}
+  .cover-symbol{width:15px;height:15px}
+  .cover-type{font-size:clamp(13px,3.65vw,19px)}
+  .folio-back:before{height:6px}
+  .folio-paperclip{width:6px;height:19px;right:8px;border-width:1px}
+  .folio-band{width:5px;right:11%}
+  .module-caption p{font-size:.82rem}
+  .folder-toggle{font-size:.8rem}
 }
 
 /* ---------- Print ---------- */
@@ -255,7 +334,7 @@ summary::-webkit-details-marker{display:none}
   @page{margin:17mm;size:auto}
   body{background:#fff;font:11pt/1.4 Georgia,serif;color:#000}
   .wrap{width:100%}
-  .bar,.foot,.room-head,.stepper,.offline,.qualification,.room-grid>.stack:first-child,.actions,button,.issues,#approve-hint,#approve-note{display:none!important}
+.bar,.foot,.room-back,.room-head,.stepper,.offline,.room-preparation,.room-grid>.stack:first-child,.actions,button,.issues,#approve-hint,#approve-note{display:none!important}
   .room,.room-grid,.stack{display:block;padding:0}
   .draft,.card{background:#fff;border:0;border-radius:0;padding:0;margin-block:0 1em;box-shadow:none}
   .draft-top,.draft-main{background:#fff!important;color:#000!important;padding:.3em 0}
@@ -268,67 +347,117 @@ summary::-webkit-details-marker{display:none}
 <link rel="stylesheet" href="/contracts.css">
 </head>
 <body>
-<header class="bar"><div class="wrap"><a href="/welcome" class="brand" aria-label="KepilDik.kz — на стартовую страницу"><img class="mark" src="/logo-mark.png" alt="" width="34" height="34">KepilDik.kz</a><span class="role-tag"><i class="dot" aria-hidden="true"></i><span id="top-label">Согласование работ</span></span></div></header>
+<header class="bar"><div class="wrap"><a href="/welcome" class="brand" aria-label="KepilDik.kz — на стартовую страницу"><img class="mark" src="/logo-mark.png" alt="" width="34" height="34">KepilDik.kz</a><span class="role-tag">Согласование работ</span><a class="btn small profile-entry" href="/profile">Профиль</a></div></header>
 <main class="wrap">
 <div id="home" hidden>
-  <section class="landing">
-    <div><div class="kicker">Заказчик и исполнитель</div><h1>Согласуйте условия работ</h1><p class="intro">Рассмотрите квалификацию исполнителя и соберите предмет, объём, критерии приёмки и стоимость в одном документе.</p>
-      <div class="cta"><button id="create" class="primary" type="button">Создать комнату <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></button></div>
-      <p class="muted micro">У каждого участника будет своя ссылка для входа.</p><p id="home-notice" class="message" role="status"></p>
-      <ul class="trust-row">
-        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Работает локально, без сторонних сервисов</li>
-        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Отдельная ссылка для каждой роли</li>
-        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Готово к показу за 2 минуты</li>
-      </ul>
-    </div>
-    <div class="preview"><article class="sheet"><div class="sheet-heading"><span>Пример условий</span><span class="pill">Черновик</span></div><h2>Карточки товаров для каталога</h2><div class="sample-row"><span>Объём</span><strong>6 карточек</strong></div><div class="sample-row"><span>Ставка</span><strong>10 000 ₸ / шт.</strong></div><div class="sample-row"><span>Приёмка</span><strong>PNG 1200×1200<br>и исходник Figma</strong></div><div class="sample-row sample-total"><span>Сумма</span><strong class="price">60 000 ₸</strong></div></article></div>
-  </section>
-  <section class="contract-history" aria-labelledby="history-title" id="contract-history">
-    <header class="archive-heading"><div><span class="archive-eyebrow">ВАШ ЛИЧНЫЙ АРХИВ</span><h2 id="history-title">История договоров</h2><p>Договорённости собраны. Продолжайте с того места, где остановились.</p></div><span id="history-count">—</span></header>
-    <div class="folder-stage" id="folder-stage">
-      <div class="archive-glow" aria-hidden="true"></div>
-      <div class="folder-object" aria-hidden="true"><div class="folder-back"></div><div class="folder-paper paper-one"></div><div class="folder-paper paper-two"></div><div class="folder-cover"><span class="folder-label">ЛИЧНОЕ ДЕЛО</span><strong>ДОГОВОРЫ</strong><span class="folder-subtitle">Условия · Решения · Результат</span><span class="folder-wordmark">KepilDik</span></div><span class="folder-spine"></span><span class="folder-clip"></span></div>
-      <button id="history-toggle" class="folder-toggle" type="button" aria-expanded="false" aria-controls="history-content">Открыть папку <span aria-hidden="true">↗</span></button>
-      <div id="history-content" class="history-content" hidden>
-        <div class="archive-toolbar"><label>Найти договор<input id="history-search" type="search" placeholder="Название или номер" maxlength="200"></label><label>Статус<select id="history-filter"><option value="all">Все договоры</option><option value="draft">На согласовании</option><option value="agreed">Согласованы</option></select></label><button id="history-refresh" type="button">Обновить ↻</button></div>
+  <header class="desk-heading">
+    <h1>Рабочий кабинет</h1>
+    <p>Откройте комнату для нового заказа или вернитесь к договору, над которым уже работаете.</p>
+  </header>
+  <div class="workspace-folders">
+    <section id="room-folder" class="workspace-module" aria-labelledby="room-folder-title">
+      <div id="room-stage" class="folder-stage">
+        <div class="folder-scene" aria-hidden="true">
+          <div class="folder-object room-folio">
+            <div class="folio-back"></div>
+            <div class="folio-leaf leaf-rear"></div>
+            <div class="folio-leaf leaf-front"><i class="sheet-lines"></i></div>
+            <div class="folio-cover"><span class="cover-symbol"><svg viewBox="0 0 32 32"><path d="M6 8.5h15a2 2 0 0 1 2 2V19a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2Z"/><path d="M24 5h2a2 2 0 0 1 2 2v9"/></svg></span><span class="cover-type">Комната</span></div>
+            <i class="folio-paperclip"></i>
+          </div>
+        </div>
+        <div class="module-caption">
+          <h2 id="room-folder-title">Комната согласования</h2>
+          <p>Создайте заказ и пригласите исполнителя обсудить условия.</p>
+          <button class="folder-toggle" id="room-toggle" type="button" aria-expanded="false" aria-controls="room-content" data-open-label="Открыть комнату" data-close-label="Свернуть комнату"><span class="folder-action">Открыть комнату</span><span class="toggle-icon" aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <div class="module-content room-content" id="room-content" hidden>
+        <div class="create-box"><div><h3>Новая комната</h3><p>После создания вы получите ссылку для входа и приглашение для исполнителя.</p></div><button id="create" class="primary" type="button">Создать комнату</button></div>
+        <p id="home-notice" class="message" role="status"></p>
+        <section class="invites" id="invites" hidden tabindex="-1"><h3>Приглашения в комнату</h3><p class="muted">Перейдите в свой заказ и передайте исполнителю его ссылку.</p><div id="invite-grid" class="invite-grid"></div><p id="copy-notice" role="status" class="message"></p></section>
+      </div>
+    </section>
+    <section id="contract-history" class="workspace-module" aria-labelledby="history-title">
+      <div id="folder-stage" class="folder-stage">
+        <div class="folder-scene" aria-hidden="true">
+          <div class="folder-object archive-folio">
+            <div class="folio-back"></div>
+            <div class="folio-leaf leaf-rear"></div><div class="folio-leaf leaf-front"><i class="sheet-lines"></i></div>
+            <div class="folio-cover"><span class="cover-symbol"><svg viewBox="0 0 32 32"><path d="M9 4h11l5 5v18H9z"/><path d="M19 4v6h6M13 15h8m-8 4h8m-8 4h5"/></svg></span><span class="cover-type">Договоры</span></div>
+            <i class="folio-band"></i>
+          </div>
+        </div>
+        <div class="module-caption">
+          <h2 id="history-title">История договоров</h2>
+          <p>Найдите свой договор, проверьте статус и продолжите согласование.</p>
+          <button class="folder-toggle" id="history-toggle" type="button" aria-expanded="false" aria-controls="history-content" data-open-label="Открыть договоры" data-close-label="Свернуть договоры"><span class="folder-action">Открыть договоры</span><span class="toggle-icon" aria-hidden="true">↗</span></button>
+        </div>
+      </div>
+      <div id="history-content" class="module-content history-content" hidden>
+        <div class="content-heading"><h3>Ваши договоры</h3><span id="history-count"></span></div>
+        <div class="archive-toolbar"><label>Найти договор<input id="history-search" type="search" placeholder="Название или номер" maxlength="200"></label><label>Статус<select id="history-filter"><option value="all">Все договоры</option><option value="draft">На согласовании</option><option value="agreed">Согласованы</option></select></label><button id="history-refresh" type="button">Обновить</button></div>
         <p id="history-message" role="status"></p><div id="history-list" class="history-list"></div>
       </div>
+    </section>
+  </div>
+  <section class="desk-guide" aria-labelledby="guide-title">
+    <img src="/media/welcome/qualification.webp" width="600" height="380" loading="lazy" alt="Заказчик и исполнитель обсуждают образец работы">
+    <div class="guide-copy"><h2 id="guide-title">Как проходит согласование</h2>
+      <ol class="guide-steps">
+        <li><h3>Допуск исполнителя</h3><p>Исполнитель показывает пример работы, заказчик принимает решение о допуске.</p></li>
+        <li><h3>Условия работ</h3><p>Обе стороны указывают объём, ставку и критерии приёмки.</p></li>
+        <li><h3>Подтверждение</h3><p>Каждый подтверждает одну редакцию. После этого можно выпустить PDF.</p></li>
+      </ol>
     </div>
   </section>
-  <section class="how">
-    <h2 class="section-title">Как проходит согласование</h2>
-    <p class="section-sub">От допуска исполнителя до согласованной редакции, готовой для подписания ЭЦП.</p>
-    <div class="how-grid">
-      <article class="how-step"><span class="how-num">1</span><h3>Допуск исполнителя</h3><p>Исполнитель показывает специализацию и пример работы. Заказчик одобряет допуск или просит уточнение.</p></article>
-      <article class="how-step"><span class="how-num">2</span><h3>Условия работ</h3><p>Каждая сторона собирает предмет, объём и критерии приёмки в своей форме — расхождения видны сразу.</p></article>
-      <article class="how-step"><span class="how-num">3</span><h3>Подтверждение</h3><p>Когда спорных пунктов не осталось, обе стороны подтверждают версию и получают документ для печати.</p></article>
-    </div>
-  </section>
-  <section class="invites" id="invites" hidden tabindex="-1"><h2>Приглашения в комнату</h2><p class="muted">Откройте свою комнату и передайте приглашение исполнителю. Для принятия приглашения он входит в отдельный аккаунт.</p><div id="invite-grid" class="invite-grid"></div><p id="copy-notice" role="status" class="message"></p></section>
 </div>
 <section class="room" id="room" hidden>
   <a class="room-back" id="room-back" href="/#contract-history"><span aria-hidden="true">←</span> К договорам</a>
-  <header class="room-head"><div><div class="kicker">Комната согласования</div><h1 id="room-title">Условия работ</h1><p class="muted" id="room-subtitle">Загружаем предложения сторон…</p></div><span id="room-status" class="pill" hidden></span></header>
+  <header class="room-head"><div><div class="kicker">Комната согласования</div><h1 id="room-title">Условия работ</h1><p class="muted" id="room-subtitle">Загружаем предложения сторон…</p></div><span id="room-status" class="contract-status" hidden></span></header>
   <ol class="stepper" id="stepper" aria-label="Этапы согласования" hidden></ol>
   <p id="connection" class="offline" role="status"></p>
   <template id="room-chat-template">
     <section class="manager-body" id="manager" aria-label="Чат по договору">
-      <p class="micro muted" id="manager-summary">Загрузка состояния договора…</p>
-      <h3 id="manager-role-guide">Ваш следующий шаг</h3><ol id="manager-steps" class="manager-steps"></ol>
-      <h3>История комнаты</h3><p class="muted micro" id="manager-empty">Здесь появятся вопросы и ответы, общие для обеих сторон.</p>
-      <ol id="manager-history" class="manager-history" aria-label="Вопросы и ответы"></ol>
-      <form id="manager-form" class="manager-compose">
-        <label>Ваш вопрос по договору<textarea id="manager-question" rows="2" maxlength="1200" required placeholder="Какую сумму предложила каждая сторона?" aria-describedby="manager-disclosure"></textarea></label>
-        <div id="manager-prompts" class="manager-prompts" aria-label="Примеры вопросов"></div>
-        <label class="manager-mode" id="manager-ai-option" hidden><input type="checkbox" id="manager-use-ai" aria-describedby="manager-disclosure"> <span id="manager-provider-label">Спросить ИИ</span></label>
-        <p id="manager-disclosure" class="micro muted">Ответ по правилам комнаты. Вопрос и ответ увидят оба участника.</p>
-        <div class="manager-controls"><button id="manager-send" class="primary" type="submit" disabled>Задать вопрос</button><button id="manager-fallback" type="button" hidden>Ответить по правилам</button><span id="manager-revision" class="muted micro"></span></div>
-        <p id="manager-note" class="message" role="status"></p>
-      </form>
+      <div class="manager-heading"><h3>Чат по договору</h3><span id="manager-status" role="status">Подключаемся…</span></div>
+      <details class="manager-guide">
+        <summary><span id="manager-role-guide">Ваш следующий шаг</span><span class="manager-chevron" aria-hidden="true"></span></summary>
+        <p id="manager-summary">Загрузка состояния договора…</p><ol id="manager-steps" class="manager-steps"></ol>
+      </details>
+      <div id="assistant-actions-mount"></div>
+      <p id="manager-empty">Задайте первый вопрос по договору.</p>
+      <ol id="manager-history" class="manager-history" aria-label="Общая история вопросов и ответов" tabindex="0" hidden></ol>
+      <details class="manager-suggestions">
+        <summary>Примеры вопросов<span class="manager-chevron" aria-hidden="true"></span></summary>
+        <div id="manager-prompts" class="manager-prompts"></div>
+      </details>
+      <div class="manager-compose">
+        <div id="assistant-scan-mount"></div>
+        <textarea id="manager-question" form="manager-form" aria-label="Ваш вопрос по договору" rows="1" maxlength="1200" required placeholder="Задайте вопрос или опишите действие…" aria-describedby="manager-audience manager-disclosure"></textarea>
+        <form id="manager-form" class="manager-toolbar">
+          <details class="manager-modes">
+            <summary aria-label="Режим ответа"><span class="manager-bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="manager-active-mode">По правилам</span><span class="manager-chevron" aria-hidden="true"></span></summary>
+            <div class="manager-mode-options">
+              <label class="manager-mode" id="manager-ai-option" hidden><input type="checkbox" id="manager-use-ai" aria-describedby="manager-disclosure"><span id="manager-provider-label">Спросить ИИ</span></label>
+              <p id="manager-disclosure">Ответ по правилам текущей редакции договора.</p>
+            </div>
+          </details>
+          <button id="assistant-plan" type="button" title="Приватно подобрать инструмент по тексту с помощью ИИ">Подобрать действие</button>
+          <button id="manager-send" type="submit" aria-label="Отправить" title="Отправить (Enter)" disabled>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+          </button>
+        </form>
+      </div>
+      <div id="assistant-plan-result" hidden></div>
+      <div class="manager-caption"><span id="manager-audience">Вопросы и ответы видят обе стороны. Скан и черновик доступны вам.</span><span id="manager-revision"></span></div>
+      <p id="manager-note" class="message" role="status"></p>
+      <button id="manager-fallback" type="button" hidden>Ответить по правилам</button>
     </section>
   </template>
+  <div class="room-preparation">
   <details id="qualification" class="qualification card" hidden open><summary><span class="title-group"><h2>Допуск к заказу</h2><span id="q-status" class="pill"></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div class="q-body"><p class="muted micro">Заказчик выдаёт допуск для этой комнаты по сведениям и документу исполнителя.</p>
+      <!-- professional-profile -->
       <div id="q-read"></div><a class="q-file" id="q-download" hidden></a><p id="q-response" class="q-response word"></p>
       <form id="q-form" hidden><div class="q-fields">
         <label>Специальность<input id="q-specialty" required placeholder="Например, графический дизайнер"></label>
@@ -360,6 +489,7 @@ summary::-webkit-details-marker{display:none}
       </div>
     </div>
   </details>
+  </div>
   <div id="workspace" class="room-grid" hidden>
     <div class="stack">
       <section class="card"><div class="panel-header"><h2>Ваше предложение</h2><button type="button" id="load-example" class="ghost small">Пример</button></div>
@@ -443,14 +573,24 @@ function inviteCard(role, path) {
   };
   actions.append(copy); card.append(heading, input, actions); return card;
 }
+let pendingCreationKey;
 $("create").onclick = async () => {
   if ($("create").disabled) return;
   $("create").disabled = true;
   note("home-notice", "Создаём комнату…");
   try {
-    const room = await api("/api/rooms", "POST", {});
+    const storageKey = "kepildik.pendingRoomCreation";
+    try { pendingCreationKey ||= sessionStorage.getItem(storageKey); } catch {}
+    if (!/^[a-f0-9]{64}$/.test(pendingCreationKey || "")) {
+      pendingCreationKey = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+        byte => byte.toString(16).padStart(2, "0")).join("");
+    }
+    try { sessionStorage.setItem(storageKey, pendingCreationKey); } catch {}
+    const room = await api("/api/rooms", "POST", {request_id: pendingCreationKey});
     $("invite-grid").replaceChildren(inviteCard("customer", room.customer_url), inviteCard("contractor", room.contractor_url));
     $("invites").hidden = false;
+    pendingCreationKey = null;
+    try { sessionStorage.removeItem(storageKey); } catch {}
     document.dispatchEvent(new Event("contracts-changed"));
     $("create").textContent = "Комната создана";
     note("home-notice", "Обе ссылки готовы.");
@@ -460,6 +600,7 @@ $("create").onclick = async () => {
 const isRoom = location.pathname.startsWith("/room/");
 const apiPath = "/api" + location.pathname.replace(/\/$/, "");
 let state = null, baseVersion = null, dirty = false, blocked = false, busy = false, pendingRead = 0;
+let approvalToVerify = null;
 let qualificationDirty = false, qualificationBase = null;
 const emptyForm = () => ({subject:"", currency:"KZT", items:[]});
 const blankItem = () => ({name:"", quantity:null, unit:"", rate:null, acceptance:""});
@@ -572,6 +713,7 @@ function drawQualification(data, previously) {
   const q = data.qualification; if (!q) return;
   $("qualification").hidden = false;
   $("q-status").textContent = qualificationNames[q.status] || q.status;
+  $("q-status").dataset.status = q.status;
   if (q.status === "approved" && previously?.status !== "approved") $("qualification").open = false;
   if (previously?.status === "approved" && q.status !== "approved") $("qualification").open = true;
   const contractor = data.role === "contractor";
@@ -646,10 +788,10 @@ function drawState(data, resetForm = false) {
     writeForm(data[data.role] || emptyForm()); baseVersion = data.version; blocked = false; dirty = false;
   } else if (dirty && baseVersion !== data.version) blocked = true;
   $("workspace").hidden = false; $("room-status").hidden = false;
-  $("top-label").textContent = "Вы — " + titleByRole[data.role].toLowerCase();
   $("room-title").textContent = data[data.role].subject || data[other].subject || "Новый договор";
   $("room-subtitle").textContent = "Вы — " + titleByRole[data.role].toLowerCase() + " · Редакция " + data.version;
   $("room-status").textContent = data.status === "agreed" ? "Согласовано обеими сторонами" : "Идёт согласование";
+  $("room-status").classList.toggle("agreed", data.status === "agreed");
   $("other-title").textContent = "Предложение " + (other === "customer" ? "заказчика" : "исполнителя");
   $("document-version").textContent = "Общая версия " + data.version;
   $("document-title").textContent = data.status === "agreed" ? "Согласованные условия" : "Проект условий";
@@ -678,6 +820,18 @@ async function refresh() {
     if (request !== pendingRead || busy) return;
     $("connection").textContent = "";
     if (!state || data.version !== state.version || JSON.stringify(data.approvals) !== JSON.stringify(state.approvals)) drawState(data);
+    if (approvalToVerify) {
+      if (data.role !== approvalToVerify.role || data.version !== approvalToVerify.version) {
+        note("approve-note", "Условия изменились. Проверьте новую редакцию перед подтверждением.", true);
+        approvalToVerify = null;
+      } else if (data.approvals[data.role]) {
+        note("approve-note", "Подтверждение записано.");
+        approvalToVerify = null;
+      } else if (!approvalToVerify.checked) {
+        note("approve-note", "В этой редакции ваше подтверждение пока не отмечено. Вы можете подтвердить её ещё раз.", true);
+        approvalToVerify.checked = true;
+      }
+    }
   } catch (error) {
     if (request === pendingRead) $("connection").textContent = error.message;
   }
@@ -686,13 +840,25 @@ async function submit(action) {
   if (busy || !state) return;
   busy = true; ++pendingRead; controls();
   const save = action === "save", notice = save ? "form-note" : "approve-note";
+  const submittedVersion = save ? baseVersion : state.version;
+  const submittedRole = state.role;
   note(notice, "");
   let reload = false;
   try {
-    const data = save ? await api(apiPath, "PUT", {version:baseVersion, form:readForm()}) : await api(apiPath + "/approve", "POST", {version:state.version});
+    const data = save ? await api(apiPath, "PUT", {version:submittedVersion, form:readForm()}) : await api(apiPath + "/approve", "POST", {version:submittedVersion});
+    if (!save) approvalToVerify = null;
     drawState(data, save);
     note(notice, save ? "Предложение сохранено." : "Подтверждение записано.");
-  } catch (error) { note(notice, error.message, true); reload = error.status === 409; }
+  } catch (error) {
+    if (!save && !error.status) {
+      approvalToVerify = {version:submittedVersion, role:submittedRole, checked:false};
+      note(notice, "Ответ не получен. Проверяем, записано ли подтверждение этой редакции.");
+      reload = true;
+    } else {
+      note(notice, error.message, true);
+      reload = error.status === 409;
+    }
+  }
   finally { busy = false; controls(); if (reload) await refresh(); }
 }
 $("offer").onsubmit = event => { event.preventDefault(); if (!$("save").disabled) submit("save"); };
@@ -730,8 +896,15 @@ function setupFolders() {
       label.textContent = open ? button.dataset.closeLabel : button.dataset.openLabel;
       stage.classList.toggle("folder-is-open", open);
       section.classList.toggle("is-open", open);
-      if (open && !wasOpen && section.id === "contract-history") {
-        document.dispatchEvent(new Event("archive-opened"));
+      if (open && !wasOpen) {
+        if (section.id === "contract-history") document.dispatchEvent(new Event("archive-opened"));
+        requestAnimationFrame(() => {
+          if (content.hidden) return;
+          const top = content.getBoundingClientRect().top;
+          if (top < 0 || innerHeight - top < Math.min(150, content.offsetHeight)) {
+            content.scrollIntoView({block:"start"});
+          }
+        });
       }
     }
   }

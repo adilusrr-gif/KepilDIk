@@ -11,8 +11,9 @@
     if (text) elem.textContent = text;
     return elem;
   }
-  function link(title, url) {
+  function link(title, url, id) {
     const a = tag("a", title);
+    if (id) a.id = id;
     a.href = url; a.target = "_blank"; a.rel = "noopener noreferrer";
     return a;
   }
@@ -39,8 +40,9 @@
   mount.append(title, note, list);
   let busy = false, last = "", role;
   const pdfUrl = v => endpoint + "/" + v + "/pdf";
-  function button(name, run) {
+  function button(name, run, id) {
     const b = tag("button", name); b.type = "button";
+    if (id) b.id = id;
     b.onclick = async () => {
       if (busy) return;
       busy = true; b.disabled = true; note.textContent = "Выполняется…";
@@ -93,12 +95,13 @@
   function render(data) {
     list.replaceChildren();
     const current = data.documents.find(item => item.version === data.version);
-    if (data.approved && !current) list.append(button("Выпустить PDF с QR", () => request(endpoint, "POST", {version:data.version})));
+    mount.dataset.version = String(data.version);
+    if (data.approved && !current) list.append(button("Выпустить PDF с QR", () => request(endpoint, "POST", {version:data.version}), "document-issue"));
     if (!data.approved) list.append(line("Выпуск текущего PDF доступен после подтверждения одной редакции обеими сторонами."));
     for (const doc of data.documents) {
       const section = tag("section");
       section.append(tag("h3", "Редакция " + doc.version + (doc.version === data.version ? "" : " · архив")),
-        line(link("Скачать оригинал PDF", pdfUrl(doc.version)), " · ", link("Страница проверки QR", doc.verify)));
+        line(link("Скачать оригинал PDF", pdfUrl(doc.version), doc === current && "document-pdf"), " · ", link("Страница проверки QR", doc.verify, doc === current && "document-qr")));
       if (doc === current && data.approved && doc.signatures[role]?.verdict !== "valid") {
         const uploading = tag("input");
         uploading.type = "file"; uploading.accept = ".cms,.p7m,application/pkcs7-mime";
@@ -108,7 +111,7 @@
           button("Подписать через NCALayer", async () => {
             const bytes = new Uint8Array(await (await request(pdfUrl(doc.version))).arrayBuffer());
             const sig = await signLocally(toBase64(bytes)); await submit(doc, sig);
-          }), line(field), button("Загрузить мой CMS", async () => {
+          }, "document-sign"), line(field), button("Загрузить мой CMS", async () => {
             const f = uploading.files[0]; if (!f || f.size > 1048576) throw new Error("Выберите присоединённый CMS до 1 МиБ.");
             await submit(doc, toBase64(new Uint8Array(await f.arrayBuffer())));
           }));
@@ -128,6 +131,7 @@
     }
     if (data.documents.length) list.append(line(link("Установить NCALayer НУЦ РК", "https://pki.gov.kz/ru/ncalayer/")),
       line("Для независимой проверки скачайте оригинал PDF и оба CMS и откройте их в доверенной системе вашей организации."));
+    document.dispatchEvent(new Event("room-documents-rendered"));
   }
   let next = 0;
   async function refresh() {

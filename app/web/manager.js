@@ -8,6 +8,8 @@ function initializeRoomChat() {
   const question = $("manager-question");
   const useAI = $("manager-use-ai");
   const history = $("manager-history");
+  const form = $("manager-form");
+  const status = $("manager-status");
   const prompts = [
     ["Сумма договора", "Какие суммы предложили заказчик и исполнитель? Какую сумму они уже подтвердили?"],
     ["Критерии приёмки", "Какие критерии приёмки указаны для каждой работы в этом договоре?"],
@@ -24,6 +26,13 @@ function initializeRoomChat() {
   let lastAttempt = null;
   let transportError = false;
   let roomChanged = false;
+  let firstOpen = true;
+
+  function fitQuestion() {
+    if (!question.clientWidth) return;
+    question.style.height = "auto";
+    question.style.height = Math.min(120, question.scrollHeight) + "px";
+  }
 
   for (const [label, text] of prompts) {
     const button = el("button", label);
@@ -52,9 +61,15 @@ function initializeRoomChat() {
     } else if (!available && provider?.reason) {
       disclosure += " " + provider.reason;
     }
-    $("manager-disclosure").textContent = disclosure + " Вопрос и ответ увидят обе стороны.";
-    $("manager-send").textContent = posting ? "Готовим ответ…" : "Задать вопрос";
-    $("manager-send").disabled = posting || !snapshot || !question.value.trim();
+    $("manager-disclosure").textContent = disclosure;
+    $("manager-active-mode").textContent = useAI.checked ? provider.label : "По правилам";
+    const state = posting ? "busy" : transportError ? "offline" : snapshot ? "ready" : "loading";
+    if (status.dataset.state !== state) {
+      status.dataset.state = state;
+      status.textContent = {busy: "Готовим ответ…", offline: "Нет связи", ready: "На связи", loading: "Подключаемся…"}[state];
+    }
+    $("manager-send").disabled = posting || !question.value.trim();
+    form.setAttribute("aria-busy", String(posting));
     question.readOnly = posting;
     useAI.disabled = posting;
     $("manager-prompts").inert = posting;
@@ -70,19 +85,21 @@ function initializeRoomChat() {
     const entries = data.messages.map(message => {
       const item = el("li", null, "manager-entry");
       const author = titleByRole[message.role];
+      const isMine = message.role === data.role;
       const older = message.version !== data.version;
       let source = "Ответ по правилам";
       if (message.mode === "ai") source = message.provider === "ollama" ? "Ответ локального ИИ" : "Ответ ИИ";
-      item.append(
-        el("div", author + (message.role === data.role ? " (вы)" : "") + " · редакция " +
-          message.version + (older ? " · прежние условия" : ""), older ? "meta outdated" : "meta"),
-        el("p", message.question),
-        el("p", source, "meta"),
-        el("p", message.answer, "reply")
-      );
+      const request = el("div", null, "manager-question-bubble" + (isMine ? " mine" : ""));
+      request.append(el("span", author + (isMine ? " (вы)" : "") + " · редакция " +
+        message.version + (older ? " · прежние условия" : ""), older ? "meta outdated" : "meta"),
+        el("p", message.question));
+      const response = el("div", null, "manager-answer-bubble");
+      response.append(el("span", source, "meta"), el("p", message.answer, "reply"));
+      item.append(request, response);
       return item;
     });
     history.replaceChildren(...entries);
+    history.hidden = entries.length === 0;
     $("manager-empty").hidden = entries.length > 0;
     if (atEnd && chatIsOpen()) history.scrollTop = history.scrollHeight;
   }
@@ -112,16 +129,17 @@ function initializeRoomChat() {
     try {
       const data = await api(endpoint);
       if (ticket !== sequence) return;
-      render(data);
       if (transportError) {
-        note("manager-note", "");
+        if (!lastAttempt) note("manager-note", "");
         transportError = false;
       }
+      render(data);
     } catch (error) {
       if (ticket !== sequence) return;
       transportError = true;
       if (!snapshot) $("manager-summary").textContent = "Не удалось загрузить подсказку";
       note("manager-note", error.message, true);
+      updateControls();
     } finally {
       if (ticket === sequence) {
         reading = false;
@@ -137,7 +155,20 @@ function initializeRoomChat() {
 
   async function send() {
     const text = question.value.trim();
-    if (posting || !snapshot || !text) return;
+    if (posting || !text) return;
+    const command = new CustomEvent("assistant-command", {detail: {text}, cancelable: true});
+    if (!document.dispatchEvent(command)) {
+      if (!command.detail.keepText) {
+        question.value = "";
+        question.dispatchEvent(new Event("input"));
+      }
+      return;
+    }
+    if (!snapshot) {
+      note("manager-note", "Дождитесь загрузки договора и отправьте вопрос ещё раз.", true);
+      reload();
+      return;
+    }
     const input = {version: snapshot.version, question: text, use_ai: useAI.checked};
     if (input.use_ai) input.provider = snapshot.provider.id;
     const signature = JSON.stringify(input);
@@ -155,11 +186,13 @@ function initializeRoomChat() {
     try {
       const data = await api(endpoint, "POST", {...input, request_id: lastAttempt.id});
       question.value = "";
+      fitQuestion();
       lastAttempt = null;
       render(data);
       history.scrollTop = history.scrollHeight;
       note("manager-note", "Ответ добавлен в общую историю.");
     } catch (error) {
+      if (!error.status) transportError = true;
       if (error.status === 409) {
         refreshNeeded = true;
         note("manager-note", error.message + " Вопрос сохранён в поле. Сверьте редакцию перед повторной отправкой.", true);
@@ -175,8 +208,14 @@ function initializeRoomChat() {
   }
 
   question.addEventListener("input", () => {
+    fitQuestion();
     $("manager-fallback").hidden = true;
     updateControls();
+  });
+  question.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat) form.requestSubmit();
   });
   useAI.addEventListener("change", () => {
     if (snapshot?.provider?.local) preferLocalAI = useAI.checked;
@@ -188,11 +227,19 @@ function initializeRoomChat() {
     if (snapshot?.provider?.local) preferLocalAI = false;
     send();
   });
-  $("manager-form").addEventListener("submit", event => {
+  form.addEventListener("submit", event => {
     event.preventDefault();
     send();
   });
-  document.addEventListener("bot-chat-opened", reload);
+  document.addEventListener("bot-chat-opened", () => {
+    fitQuestion();
+    if (firstOpen) {
+      history.scrollTop = history.scrollHeight;
+      firstOpen = false;
+    }
+    reload();
+  });
+  window.addEventListener("resize", fitQuestion);
   document.addEventListener("room-state-changed", () => {
     roomChanged = true;
     reload();

@@ -103,17 +103,23 @@
   }
 
   function focusControl(control) {
-    if (!control || control.closest("[hidden]") || control.disabled) {
-      id("bot-action-status").textContent = "Этот раздел ещё загружается. Попробуйте снова.";
+    if (!(control instanceof HTMLElement) || !control.isConnected || control.closest("[hidden], [inert]") || control.matches(":disabled")) {
+      const status = id("bot-chat-view") && !id("bot-chat-view").hidden ? id("bot-navigation-status") : id("bot-action-status");
+      status.textContent = "Этот шаг сейчас недоступен. Проверьте состояние договора.";
       return false;
     }
-    panel.close();
+    for (let ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) {
+      if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+    }
+    if (panel.open) panel.close();
+    if (control.tabIndex < 0 && !control.hasAttribute("tabindex")) control.tabIndex = -1;
     control.focus({preventScroll:true});
     control.scrollIntoView({block:"center", behavior:"instant"});
     return true;
   }
 
   if (inRoom) {
+    document.addEventListener("assistant-focus-control", event => focusControl(event.detail?.control));
     action("Заполнить предмет", () => focusControl(id("subject")));
     action("Указать объём и ставку", () => {
       const quantity = document.querySelector('#items input[data-key="quantity"]');
@@ -135,29 +141,39 @@
       back.type = "button";
       back.id = "bot-chat-back";
       back.className = "kb-link";
-      back.textContent = "Назад";
-      chatView.append(back, template.content.cloneNode(true));
+      back.textContent = "Мои сроки";
+      const navigationStatus = document.createElement("p");
+      navigationStatus.id = "bot-navigation-status";
+      navigationStatus.setAttribute("role", "status");
+      chatView.append(back, navigationStatus, template.content.cloneNode(true));
       panel.append(chatView);
 
-      const openChat = action("Задать вопрос", () => {
+      function showChat() {
+        navigationStatus.textContent = "";
         mainView.hidden = true;
         chatView.hidden = false;
         chatView.scrollTop = 0;
-        back.focus({preventScroll:true});
+        if (panel.open) id("bot-close").focus({preventScroll:true});
         document.dispatchEvent(new Event("bot-chat-opened"));
-      });
+      }
+      const openChat = action("В чат помощника", showChat);
       openChat.id = "bot-chat-open";
       openChat.setAttribute("aria-controls", chatView.id);
 
       function showActions() {
         chatView.hidden = true;
         mainView.hidden = false;
+        if (savedDate === undefined || dateInput.value === (savedDate || "")) void readDate();
+        void refreshList();
       }
       back.onclick = () => {
         showActions();
         openChat.focus();
       };
-      panel.addEventListener("close", showActions);
+      document.addEventListener("assistant-open-reminders", () => {
+        showActions();
+        (dateInput.disabled ? openChat : dateInput).focus();
+      });
 
       const steps = id("manager-steps");
       if (steps) {
@@ -174,12 +190,10 @@
     }
   } else if (atHome) {
     action("Создать комнату", () => {
+      const toggle = id("room-toggle");
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
       const control = id("create");
-      if (control.disabled && !id("invites").hidden) {
-        focusControl(id("invites"));
-      } else if (focusControl(control)) {
-        control.click();
-      }
+      focusControl(control.disabled && !id("invites").hidden ? id("invites") : control);
     });
     action("Найти договор", () => {
       const control = id("history-toggle");
@@ -252,10 +266,11 @@
     const countLabel = "Помощник KepilDik" + (urgent.length ? ", напоминаний " + urgent.length : "");
     launcher.setAttribute("aria-label", countLabel);
     if (!urgent.length) {dismissNotice(); announced = ""; return;}
-    const signature = today + "/" + urgent.map(item => item.room_id + "-" + item.due_date).join(",");
-    if (signature === announced) return;
-    announced = signature;
     if (!panel.open && !document.hidden) {
+      // Participants in the same room have distinct links and personal deadlines.
+      const signature = today + "/" + urgent.map(item => item.url + "-" + item.due_date).join(",");
+      if (signature === announced) return;
+      announced = signature;
       // Keep only an opaque, non-security checksum. Titles and links never enter storage.
       let checksum = 2166136261;
       for (const char of signature) checksum = Math.imul(checksum ^ char.charCodeAt(0), 16777619);
@@ -372,10 +387,10 @@
     dismissNotice();
     if (panel.open) return;
     panel.showModal();
+    if (inRoom) id("bot-chat-open")?.click();
     launcher.setAttribute("aria-expanded", "true");
     updateMotion();
-    if (inRoom && (savedDate === undefined || dateInput.value === (savedDate || ""))) void readDate();
-    void refreshList();
+    if (!inRoom) void refreshList();
   };
   panel.addEventListener("close", () => {
     launcher.setAttribute("aria-expanded", "false");

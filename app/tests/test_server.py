@@ -3,18 +3,20 @@ import base64
 import concurrent.futures
 import hashlib
 import json
+import os
 from pathlib import Path
+import psycopg
 import subprocess
 import sys
-import tempfile
 import unittest
-from urllib.error import HTTPError
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 
 APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP.parent / "tools"))
-from demo_sessions import DemoSessions
+from demo_sessions import DemoSessions, start_demo_server
+from test_database import temporary_database
 EVIDENCE = {"specialty": "Дизайн", "evidence_title": "Пример карточки", "evidence": "Макет 1200×1200"}
 FORM = {"subject": "Каталог", "currency": "KZT", "items": [
     {"name": "Карточка", "quantity": 6, "unit": "шт", "rate": 10000, "acceptance": "Файл размером 1200×1200"}
@@ -23,9 +25,7 @@ FORM = {"subject": "Каталог", "currency": "KZT", "items": [
 
 class RoomApiTests(unittest.TestCase):
     def setUp(self):
-        sandbox = tempfile.TemporaryDirectory()
-        self.addCleanup(sandbox.cleanup)
-        self.database = Path(sandbox.name) / "test.sqlite"
+        self.database = self.enterContext(temporary_database())
         self.start()
         self.addCleanup(self.stop)
         self.sessions = DemoSessions(self.base)
@@ -36,8 +36,7 @@ class RoomApiTests(unittest.TestCase):
         self.contractor = "/api" + urls["contractor_url"]
 
     def start(self):
-        self.server = subprocess.Popen([sys.executable, str(APP / "server.py"), "--port", "0",
-                                        "--db", str(self.database)], stdout=subprocess.PIPE, text=True)
+        self.server = start_demo_server(self.database)
         self.base = self.server.stdout.readline().strip().rstrip("/")
         self.assertTrue(self.base.startswith("http://127.0.0.1:"))
 
@@ -69,6 +68,33 @@ class RoomApiTests(unittest.TestCase):
         self.stop()
         self.start()
         self.assertEqual(self.call(self.customer), (200, previous))
+
+    def test_locking_one_contract_allows_other_participants_to_edit_a_different_contract(self):
+        _, links = self.call("/api/rooms", "POST", {})
+        other = "/api" + links["customer_url"]
+        with psycopg.connect(self.database) as writer:
+            locked = writer.execute("SELECT id FROM rooms ORDER BY id LIMIT 1 FOR UPDATE").fetchone()
+            self.assertIsNotNone(locked)
+            code, changed = self.call(other, "PUT", {"version": 1, "form": FORM})
+            self.assertEqual((code, changed["version"], changed["customer"]), (200, 2, FORM))
+        self.assertEqual(self.call(self.customer)[1]["version"], 1)
+
+    def test_invalid_database_configuration_prevents_http_startup(self):
+        process = subprocess.run([sys.executable, str(APP / "server.py"), "--port", "0"], timeout=10,
+                                 env={**os.environ, "DATABASE_URL": "service=kepildik_missing_test_service"},
+                                 capture_output=True)
+        self.assertNotEqual(process.returncode, 0)
+        self.assertNotIn(b"http://127.0.0.1:", process.stdout)
+
+    def test_demo_process_releases_its_http_port_on_stop(self):
+        previous_origin = self.base
+        self.stop()
+        try:
+            with self.assertRaises(URLError):
+                with urlopen(previous_origin, timeout=3):
+                    pass
+        finally:
+            self.start()
 
     def test_qualification_review_permissions_and_changed_evidence(self):
         update = {**EVIDENCE, "version": 1}

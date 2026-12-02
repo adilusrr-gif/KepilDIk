@@ -4,7 +4,6 @@ import hmac
 import json
 import re
 import secrets
-import sqlite3
 import time
 import unicodedata
 from http.cookies import CookieError, SimpleCookie
@@ -20,47 +19,21 @@ class AuthError(Exception):
         self.status = status
 
 
-def initialize(conn):
-    conn.executescript("""
-        CREATE TABLE IF NOT EXISTS accounts(
-            id INTEGER PRIMARY KEY, login TEXT NOT NULL, canonical_login TEXT UNIQUE NOT NULL,
-            salt BLOB NOT NULL, verifier BLOB NOT NULL, iterations INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS auth_sessions(
-            token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES accounts(id), expires INTEGER NOT NULL);
-        CREATE TABLE IF NOT EXISTS account_terms_acceptances(
-            account_id INTEGER NOT NULL REFERENCES accounts(id), version TEXT NOT NULL,
-            accepted_at_utc INTEGER NOT NULL, PRIMARY KEY(account_id,version));
-        CREATE TABLE IF NOT EXISTS room_members(
-            room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL CHECK(role IN ('customer','contractor')),
-            user_id INTEGER NOT NULL REFERENCES accounts(id), PRIMARY KEY(room_id,role), UNIQUE(room_id,user_id));
-        CREATE TABLE IF NOT EXISTS account_room_links(
-            room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL,
-            token TEXT UNIQUE NOT NULL, PRIMARY KEY(room_id,role));
-        CREATE TABLE IF NOT EXISTS room_party_details(
-            room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL CHECK(role IN ('customer','contractor')),
-            name TEXT NOT NULL, signer TEXT NOT NULL, authority TEXT NOT NULL, PRIMARY KEY(room_id,role));
-        CREATE TABLE IF NOT EXISTS auth_attempts(ip TEXT NOT NULL, stamp INTEGER NOT NULL);
-        CREATE INDEX IF NOT EXISTS attempts_at ON auth_attempts(stamp);
-    """)
-
-    for member in conn.execute("SELECT room_id, role FROM room_members").fetchall():
-        ensure_room_link(conn, member[0], member[1])
-
-
 def ensure_room_link(conn, room_id, role):
     # Account navigation links never replace invitations and still require membership.
-    conn.execute("INSERT OR IGNORE INTO account_room_links(room_id,role,token) VALUES(?,?,?)",
+    conn.execute("""INSERT INTO account_room_links(room_id,role,token) VALUES(%s,%s,%s)
+                    ON CONFLICT(room_id,role) DO NOTHING""",
                  (room_id, role, secrets.token_urlsafe(32)))
 
 
 def throttle(conn, ip):
     now = int(time.time())
-    with conn:
-        conn.execute("BEGIN IMMEDIATE")
-        conn.execute("DELETE FROM auth_attempts WHERE stamp<=?", (now - 300,))
-        if conn.execute("SELECT COUNT(*) FROM auth_attempts WHERE ip=?", (ip,)).fetchone()[0] >= 30:
+    with conn.transaction():
+        conn.execute("SELECT pg_advisory_xact_lock(471635, hashtext(%s))", (ip,))
+        conn.execute("DELETE FROM auth_attempts WHERE stamp<=%s", (now - 300,))
+        if conn.execute("SELECT COUNT(*) AS attempts FROM auth_attempts WHERE ip=%s", (ip,)).fetchone()["attempts"] >= 30:
             raise AuthError(429, "Слишком много попыток. Повторите через пять минут.")
-        conn.execute("INSERT INTO auth_attempts VALUES(?,?)", (ip, now))
+        conn.execute("INSERT INTO auth_attempts VALUES(%s,%s)", (ip, now))
 
 
 def _hash(value):
@@ -81,7 +54,7 @@ def current_user(conn, cookie):
     key = session_hash(cookie)
     if key:
         return conn.execute("""SELECT a.id, a.login FROM accounts AS a JOIN auth_sessions AS s
-            ON a.id=s.user_id WHERE s.token_hash=? AND s.expires>?""", (key, int(time.time()))).fetchone()
+            ON a.id=s.user_id WHERE s.token_hash=%s AND s.expires>%s""", (key, int(time.time()))).fetchone()
 
 
 def credentials(conn, action, body, old_cookie):
@@ -105,13 +78,14 @@ def credentials(conn, action, body, old_cookie):
             raise AuthError(400, "Используйте пароль от 12 символов с разными буквами, цифрами или знаками.")
         salt = secrets.token_bytes(16)
         verifier = hashlib.pbkdf2_hmac("sha256", password_bytes, salt, ITERATIONS)
-        try:
-            uid = conn.execute("INSERT INTO accounts(login,canonical_login,salt,verifier,iterations) VALUES(?,?,?,?,?)",
-                               (login, canonical, salt, verifier, ITERATIONS)).lastrowid
-        except sqlite3.IntegrityError:
-            raise AuthError(409, "Этот логин уже занят.") from None
+        account = conn.execute("""INSERT INTO accounts(login,canonical_login,salt,verifier,iterations)
+            VALUES(%s,%s,%s,%s,%s) ON CONFLICT(canonical_login) DO NOTHING RETURNING id""",
+            (login, canonical, salt, verifier, ITERATIONS)).fetchone()
+        if account is None:
+            raise AuthError(409, "Этот логин уже занят.")
+        uid = account["id"]
     else:
-        row = conn.execute("SELECT * FROM accounts WHERE canonical_login=?", (canonical,)).fetchone()
+        row = conn.execute("SELECT * FROM accounts WHERE canonical_login=%s", (canonical,)).fetchone()
         value = hashlib.pbkdf2_hmac("sha256", password_bytes, row["salt"] if row else bytes(16),
                                     row["iterations"] if row else ITERATIONS)
         if row is None or not hmac.compare_digest(row["verifier"], value):
@@ -120,9 +94,9 @@ def credentials(conn, action, body, old_cookie):
     token = secrets.token_urlsafe(32)
     now = int(time.time())
     conn.execute("""INSERT INTO account_terms_acceptances(account_id, version, accepted_at_utc)
-                    VALUES(?,?,?) ON CONFLICT(account_id,version) DO NOTHING""", (uid, TERMS_VERSION, now))
-    conn.execute("DELETE FROM auth_sessions WHERE expires<=? OR token_hash=?", (now, session_hash(old_cookie)))
-    conn.execute("INSERT INTO auth_sessions VALUES(?,?,?)", (_hash(token), uid, now + SESSION_TTL))
+                    VALUES(%s,%s,%s) ON CONFLICT(account_id,version) DO NOTHING""", (uid, TERMS_VERSION, now))
+    conn.execute("DELETE FROM auth_sessions WHERE expires<=%s OR token_hash=%s", (now, session_hash(old_cookie)))
+    conn.execute("INSERT INTO auth_sessions VALUES(%s,%s,%s)", (_hash(token), uid, now + SESSION_TTL))
     return {"id": uid, "login": login}, token
 
 
@@ -133,7 +107,8 @@ def cookie_value(token, secure=False):
 
 def membership(conn, row, role, uid):
     """Classify an invitation without acquiring it."""
-    members = dict(conn.execute("SELECT role,user_id FROM room_members WHERE room_id=?", (row["id"],)))
+    members = {m["role"]: m["user_id"] for m in conn.execute(
+        "SELECT role,user_id FROM room_members WHERE room_id=%s", (row["id"],))}
     if role in members:
         return "member" if members[role] == uid else "denied"
     return "denied" if uid in members.values() else "invited"
@@ -146,24 +121,24 @@ def join(conn, row, role, uid):
     if status == "member":
         ensure_room_link(conn, row["id"], role)
         return
-    if not conn.execute("SELECT 1 FROM room_members WHERE room_id=?", (row["id"],)).fetchone():
+    if not conn.execute("SELECT 1 FROM room_members WHERE room_id=%s", (row["id"],)).fetchone():
         # A legacy link-only room has no accountable approver. Keep the content for review.
         qualification = json.loads(row["qualification"])
         if qualification["status"] in ("approved", "changes_requested") or row["customer_ok"] or row["contractor_ok"]:
             if qualification["status"] in ("approved", "changes_requested"):
                 qualification.update(status="submitted", comment="")
-            conn.execute("""UPDATE rooms SET qualification=?,version=version+1,customer_ok=0,contractor_ok=0
-                            WHERE id=?""", (json.dumps(qualification, ensure_ascii=False), row["id"]))
-    conn.execute("INSERT INTO room_members(room_id,role,user_id) VALUES(?,?,?)", (row["id"], role, uid))
+            conn.execute("""UPDATE rooms SET qualification=%s,version=version+1,customer_ok=0,contractor_ok=0
+                            WHERE id=%s""", (json.dumps(qualification, ensure_ascii=False), row["id"]))
+    conn.execute("INSERT INTO room_members(room_id,role,user_id) VALUES(%s,%s,%s)", (row["id"], role, uid))
     ensure_room_link(conn, row["id"], role)
 
 
 def party_details(conn, room_id):
     parties = {role: {"name": "", "signer": "", "authority": ""} for role in ("customer", "contractor")}
-    for role, name, signer, authority in conn.execute(
-        "SELECT role,name,signer,authority FROM room_party_details WHERE room_id=?", (room_id,)
+    for row in conn.execute(
+        "SELECT role,name,signer,authority FROM room_party_details WHERE room_id=%s", (room_id,)
     ):
-        parties[role] = {"name": name, "signer": signer, "authority": authority}
+        parties[row["role"]] = {key: row[key] for key in ("name", "signer", "authority")}
     return parties
 
 
@@ -181,8 +156,8 @@ def update_party(conn, row, role, body):
         return
     if body["version"] != row["version"]:
         raise AuthError(409, "Редакция изменилась. Проверьте данные новой редакции перед сохранением.")
-    conn.execute("""INSERT INTO room_party_details(room_id,role,name,signer,authority) VALUES(?,?,?,?,?)
+    conn.execute("""INSERT INTO room_party_details(room_id,role,name,signer,authority) VALUES(%s,%s,%s,%s,%s)
                     ON CONFLICT(room_id,role) DO UPDATE SET
                     name=excluded.name,signer=excluded.signer,authority=excluded.authority""",
                  (row["id"], role, *(details[field] for field in fields)))
-    conn.execute("UPDATE rooms SET version=version+1,customer_ok=0,contractor_ok=0 WHERE id=?", (row["id"],))
+    conn.execute("UPDATE rooms SET version=version+1,customer_ok=0,contractor_ok=0 WHERE id=%s", (row["id"],))

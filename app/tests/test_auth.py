@@ -1,13 +1,14 @@
 """Account and role boundaries exercised using public HTTP endpoints."""
-from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor
+import base64
+import hashlib
 import json
 import secrets
-import sqlite3
+import psycopg
 import time
 from pathlib import Path
 import os
 import sys
-import tempfile
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -15,12 +16,14 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_manager_api import background_server
+from test_database import temporary_database
+import database
 from auth import TERMS_VERSION
 
 
 class RoomRoles(unittest.TestCase):
     def setUp(self):
-        self.db = Path(self.enterContext(tempfile.TemporaryDirectory())) / "rooms.sqlite3"
+        self.db = self.enterContext(temporary_database())
         self.origin = self.enterContext(background_server(self.db))
         self.password = secrets.token_urlsafe(24)
 
@@ -51,10 +54,34 @@ class RoomRoles(unittest.TestCase):
         return {"login": login, "password": self.password if password is None else password,
                 "accepted_terms_version": TERMS_VERSION}
 
+    def test_room_creation_retry_is_atomic_private_and_survives_restart(self):
+        first = self.register("demo-first")
+        second = self.register("demo-second")
+        data = {"request_id": secrets.token_hex(32)}
+
+        def create(cookie):
+            return self.call("POST", "/api/rooms", cookie, data, status=201)[0]
+
+        with ThreadPoolExecutor(2) as pool:
+            first_links, retry = list(pool.map(create, [first, first]))
+        self.assertEqual(first_links, retry)
+        second_links = create(second)
+        self.assertNotEqual(first_links, second_links)
+        self.call("GET", "/api" + first_links["customer_url"], second, status=403)
+        for invalid in ({"request_id": ""}, {"request_id": None}, {"request_id": "bad"}):
+            self.call("POST", "/api/rooms", first, invalid, status=400)
+        for cookie in (first, second):
+            listing, _ = self.call("GET", "/api/contracts", cookie)
+            self.assertEqual(len(listing["contracts"]), 1)
+        with background_server(self.db) as restarted:
+            self.origin = restarted
+            self.assertEqual(create(first), first_links)
+            self.call("POST", "/api" + first_links["contractor_url"] + "/join", second, {})
+
     def test_terms_required_for_each_authentication_and_first_acceptance_is_preserved(self):
         creds = self.credentials("demo-terms")
         without_consent = {name: value for name, value in creds.items() if name != "accepted_terms_version"}
-        with closing(sqlite3.connect(self.db)) as conn:
+        with psycopg.connect(self.db, autocommit=True) as conn:
             for data in (without_consent, dict(creds, accepted_terms_version="1999-01-01"),
                          dict(creds, accepted_terms_version=True)):
                 _, headers = self.call("POST", "/api/auth/register", data=data, status=400)
@@ -68,16 +95,14 @@ class RoomRoles(unittest.TestCase):
             self.assertLessEqual(started, stored[0][2])
             self.assertLessEqual(stored[0][2], int(time.time()))
             # Simulate an account from the previous edition, and keep its historic record.
-            with conn:
-                conn.execute("UPDATE account_terms_acceptances SET version='1999-01-01', accepted_at_utc=42")
+            conn.execute("UPDATE account_terms_acceptances SET version='1999-01-01', accepted_at_utc=42")
             self.call("POST", "/api/auth/login", data=without_consent, status=400)
             self.call("POST", "/api/auth/login", data=dict(creds, accepted_terms_version="1999-01-01"), status=400)
             self.call("POST", "/api/auth/login", data=dict(creds, password="incorrect"), status=401)
             self.assertEqual(conn.execute("SELECT version FROM account_terms_acceptances").fetchall(), [("1999-01-01",)])
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM auth_sessions").fetchone()[0], 1)
             self.call("POST", "/api/auth/login", data=creds)
-            with conn:
-                conn.execute("UPDATE account_terms_acceptances SET accepted_at_utc=84 WHERE version=?", (TERMS_VERSION,))
+            conn.execute("UPDATE account_terms_acceptances SET accepted_at_utc=84 WHERE version=%s", (TERMS_VERSION,))
             self.call("POST", "/api/auth/login", data=creds)
             self.assertEqual(conn.execute(
                 "SELECT version,accepted_at_utc FROM account_terms_acceptances ORDER BY version").fetchall(),
@@ -96,12 +121,12 @@ class RoomRoles(unittest.TestCase):
         self.call("GET", "/terms/private", status=404)
 
     def test_registration_recovers_if_terms_cannot_be_stored(self):
-        with closing(sqlite3.connect(self.db)) as conn, conn:
+        with psycopg.connect(self.db) as conn:
             conn.execute("DROP TABLE account_terms_acceptances")
         creds = self.credentials("terms-retry")
         _, headers = self.call("POST", "/api/auth/register", data=creds, status=503)
         self.assertNotIn("Set-Cookie", headers)
-        with closing(sqlite3.connect(self.db)) as conn:
+        with psycopg.connect(self.db) as conn:
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0], 0)
             self.assertEqual(conn.execute("SELECT COUNT(*) FROM auth_sessions").fetchone()[0], 0)
         import server
@@ -156,8 +181,8 @@ class RoomRoles(unittest.TestCase):
         self.assertEqual(me["login"], "Алия")
         token = headers["Set-Cookie"].split(";",1)[0]
         self.assertNotEqual(first, token)
-        with closing(sqlite3.connect(self.db)) as conn, conn:
-            conn.execute("UPDATE auth_sessions SET expires=?", (int(time.time())-1,))
+        with psycopg.connect(self.db) as conn:
+            conn.execute("UPDATE auth_sessions SET expires=%s", (int(time.time())-1,))
         self.call("GET", "/api/auth/me", token, status=401)
 
     def test_party_details_are_role_bound_and_invalidate_approvals(self):
@@ -165,7 +190,7 @@ class RoomRoles(unittest.TestCase):
         urls, _ = self.call("POST", "/api/rooms", buyer, {}, 201)
         left, right = ["/api" + urls[k] for k in ("customer_url", "contractor_url")]
         self.call("POST", right + "/join", seller, {})
-        with closing(sqlite3.connect(self.db)) as conn, conn:
+        with psycopg.connect(self.db) as conn:
             conn.execute("UPDATE rooms SET customer_ok=1,contractor_ok=1")
         fields = {"name": "Учебная мастерская", "signer": "Учебный подписант", "authority": "Руководитель", "version": 1}
         self.call("PUT", left + "/party", seller, fields, 403)
@@ -182,10 +207,10 @@ class RoomRoles(unittest.TestCase):
 
     def test_unclaimed_legacy_room_requires_separate_action_and_fresh_approvals(self):
         import server
-        with closing(sqlite3.connect(self.db)) as conn, conn:
+        with database.connect(self.db) as conn, conn.transaction():
             urls = server.create_room(conn)
             qualified = dict(server.EMPTY_QUALIFICATION, status="approved", specialty="test")
-            conn.execute("UPDATE rooms SET customer_ok=1,contractor_ok=1,qualification=?", (json.dumps(qualified),))
+            conn.execute("UPDATE rooms SET customer_ok=1,contractor_ok=1,qualification=%s", (json.dumps(qualified),))
         path = "/api" + urls["customer_url"]
         account = self.register("LegacyUser")
         self.call("GET", path + "/invitation", account)
@@ -197,9 +222,34 @@ class RoomRoles(unittest.TestCase):
 
     def test_auth_throttle(self):
         # Filling recent slots in the test DB avoids hashing 30 passwords.
-        with closing(sqlite3.connect(self.db)) as conn, conn:
-            conn.executemany("INSERT INTO auth_attempts VALUES(?,?)", [("127.0.0.1", int(time.time()))]*30)
+        with psycopg.connect(self.db) as conn:
+            conn.cursor().executemany("INSERT INTO auth_attempts VALUES(%s,%s)", [("127.0.0.1", int(time.time()))]*30)
         self.call("POST", "/api/auth/login", data=self.credentials("synthetic"), status=429)
+
+    def test_professional_profile_files_are_private_and_survive_restart(self):
+        owner, outsider = self.register("profile-owner"), self.register("other-account")
+        empty, _ = self.call("GET", "/api/profile", owner)
+        pdf = b"%PDF-1.4\nSynthetic certificate\n%%EOF"
+        digest = hashlib.sha256(pdf).hexdigest()
+        doc = {"kind": "Сертификат", "title": "Учебный сертификат", "file": {
+            "name": "certificate.pdf", "content_type": "application/pdf", "data": base64.b64encode(pdf).decode()}}
+        profile = {**empty["profile"], "name": "Демо", "documents": [doc],
+                   "services": [{"category": "ИТ", "title": "Настройка оборудования"}]}
+        proposal = {"version": empty["version"], "profile": profile}
+        saved, _ = self.call("PUT", "/api/profile", owner, proposal)
+        self.assertEqual(self.call("PUT", "/api/profile", owner, proposal)[0], saved)
+        self.assertEqual(saved["profile"]["documents"][0]["file"], digest)
+        public, _ = self.call("PUT", "/api/profile/publication", owner,
+                              {"version": saved["version"], "publish": True})
+        public_url = "/api" + public["public_url"]
+        file_url = "/api/profile/files/" + digest
+        with background_server(self.db) as restarted:
+            self.origin = restarted
+            self.assertEqual(self.call("GET", file_url, owner)[0], pdf)
+            self.call("GET", file_url, outsider, status=404)
+            self.assertNotIn("file", self.call("GET", public_url)[0]["documents"][0])
+            self.call("PUT", "/api/profile/publication", owner, {"version": public["version"], "publish": False})
+            self.call("GET", public_url, status=404)
 
     def test_explicit_https_proxy_authority_only_and_secure_cookie(self):
         from urllib.parse import urlsplit

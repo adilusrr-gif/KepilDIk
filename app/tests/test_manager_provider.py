@@ -233,14 +233,35 @@ class LocalRoomModel(unittest.TestCase):
             self.assertIn("пока не подтвердили", reply)
             self.assertTrue(reply.endswith(comment))
             generate.assert_called_once()
+            _, messages, _, schema, budget = generate.call_args.args
+            self.assertEqual(schema, provider.ANSWER_SCHEMA)
+            self.assertLessEqual(budget, 250)
+            self.assertIn(question, messages[0]["content"])
+            self.assertNotIn("48000", messages[0]["content"])
+            self.assertNotIn("60000", messages[0]["content"])
         with patch.object(provider, "structured_result", return_value={"answer": comment}):
             button = "Какие суммы предложили заказчик и исполнитель? Какую сумму они уже подтвердили?"
-            self.assertEqual(ask(context, [], button), reply)
+            for wording in (button, "Какая сумма договора?", "Сколько стоит этот заказ?"):
+                with self.subTest(wording=wording):
+                    self.assertEqual(ask(context, [], wording), reply)
         for bad in ("Предлагаются 480,000 KZT и 600,000 KZT.", "Стороны предлагают 480000 и 600000.",
                     "Цена — четыреста восемьдесят тысяч."):
             with self.subTest(bad=bad), patch.object(provider, "structured_result", return_value={"answer": bad}):
                 with self.assertRaises(provider.ProviderUnavailable):
                     ask(context, [], question)
+
+    def test_compound_total_question_also_includes_verified_acceptance_dimensions(self):
+        item = {"name": "Обложка", "quantity": 1, "unit": "шт.", "rate": 8000, "acceptance": "PNG 1200×1200"}
+        context = {"currency": "KZT", "role": "customer", "customer": {"proposed_amount": 8000, "items": [item]},
+                   "contractor": {"proposed_amount": 10000}, "jointly_confirmed_amount": None}
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        question = "Какая общая сумма договора и в каком формате сдать работу?"
+        with patch.object(provider, "structured_result", return_value={"answer": "Заказчик ожидает PNG 1200×1200."}) as model:
+            result = ask(context, [], question)
+            self.assertIn("8 000 ₸", result)
+            self.assertIn("PNG 1200×1200", result)
+            self.assertIn("PNG 1200×1200", model.call_args.args[1][0]["content"])
 
     def test_item_rates_and_advance_are_not_treated_as_joint_proposal_totals(self):
         context = {"currency": "KZT", "customer": {"proposed_amount": 48000, "items": [
@@ -252,11 +273,30 @@ class LocalRoomModel(unittest.TestCase):
             rate = ask(context, [], "Какая ставка заказчика за одну карточку?")
             self.assertIn("Ставка заказчика за единицу по позиции «Карточка» — 8 000 ₸.", rate)
             self.assertNotIn("48 000", rate)
+        with patch.object(provider, "structured_result", return_value={"prices": ["customer_rate_1"],
+                                                                       "answer": "Ставка 80 000 ₸."}):
+            self.assertEqual(ask(context, [], "Какая ставка заказчика?"),
+                             "Ставка заказчика за единицу по позиции «Карточка» — 8 000 ₸.")
         with patch.object(provider, "structured_result", return_value={"prices": [], "answer": "Размер аванса пока не указан."}):
             self.assertEqual(ask(context, [], "Какая общая сумма аванса?"), "Размер аванса пока не указан.")
         with patch.object(provider, "structured_result", return_value={"prices": ["unknown"], "answer": "Это предложение."}):
             with self.assertRaises(provider.ProviderUnavailable):
                 ask(context, [], "Какая ставка заказчика?")
+
+    def test_payment_deadline_keeps_days_and_colloquial_price_uses_verified_facts(self):
+        item = {"name": "Карточка", "quantity": 6, "rate": 10000, "unit": "шт.",
+                "acceptance": "Оплата в течение 10 дней после приёмки."}
+        context = {"currency": "KZT", "contractor": {"items": [item], "proposed_amount": 60000}}
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        deadline = "Оплата в течение 10 дней после приёмки."
+        with patch.object(provider, "structured_result", return_value={"answer": deadline}) as model:
+            self.assertEqual(ask(context, [], "Через сколько дней после приёмки производится оплата?"), deadline)
+            self.assertEqual(model.call_args.args[3], provider.ANSWER_SCHEMA)
+        with patch.object(provider, "structured_result", return_value={
+            "answer": "Это сумма предложения исполнителя.", "prices": ["contractor_line_1"]
+        }):
+            self.assertIn("60 000 ₸", ask(context, [], "Во сколько обойдутся шесть карточек по предложению исполнителя?"))
 
     def test_unsolicited_invented_prices_are_rejected_in_general_model_answers(self):
         self.responses(self.tags)
@@ -265,5 +305,8 @@ class LocalRoomModel(unittest.TestCase):
             with self.assertRaises(provider.ProviderUnavailable):
                 ask({}, [], QUESTION)
         expected = "Стоимость пока обсуждается. Нужен PNG 1200×1200 и исходник."
+        result = {"answer": "Заказчик предложил 480000 KZT. Нужен PNG 1200×1200 и исходник."}
+        with patch.object(provider, "structured_result", return_value=result):
+            self.assertEqual(ask({}, [], "Что нужно сдать?"), "Нужен PNG 1200×1200 и исходник.")
         with patch.object(provider, "structured_result", return_value={"answer": expected}):
             self.assertEqual(ask({}, [], "Из чего состоит сценарий приёмки?"), expected)

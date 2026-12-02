@@ -1,10 +1,30 @@
 """Two independent accounts for acceptance checks against an isolated test database."""
 import json
+import os
+from pathlib import Path
 import secrets
+import subprocess
+import sys
 from urllib.request import Request, urlopen
 
 # The synthetic demonstration accounts accept this specific edition.
 DEMO_TERMS_VERSION = "2026-12-02"
+
+
+def start_demo_server(database_url: str):
+    """Launch the real entry point with a process handle for the server itself."""
+    script = Path(__file__).resolve().parents[1] / "app" / "server.py"
+    executable = sys.executable
+    env = {**os.environ, "DATABASE_URL": database_url}
+    if os.name == "nt" and sys.prefix != sys.base_prefix:
+        # Use the same venv launch protocol as multiprocessing on Windows.
+        # Terminating the venv redirector alone leaves its server running.
+        executable = sys._base_executable
+        env["__PYVENV_LAUNCHER__"] = sys.executable
+    return subprocess.Popen(
+        [executable, str(script), "--port", "0"],
+        cwd=script.parent, env=env, stdout=subprocess.PIPE, text=True,
+    )
 
 class DemoSessions:
     def __init__(self, origin):

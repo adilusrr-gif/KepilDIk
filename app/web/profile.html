@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <title>Профиль исполнителя · KepilDik.kz</title>
+  <link rel="icon" href="/logo-mark.png" type="image/png">
+  <link rel="stylesheet" href="/contracts.css">
+  <link rel="stylesheet" href="/profile.css">
+  <!-- account-script -->
+  <script defer src="/profile.js"></script>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="/welcome" aria-label="KepilDik.kz — на стартовую страницу"><img src="/logo-mark.png" alt="" width="32" height="32">KepilDik.kz</a>
+  <span class="context">Исполнители</span>
+  <div id="profile-account" hidden><span id="account-login"></span><button type="button" id="profile-logout">Выйти</button></div>
+</div></header>
+<main class="wrap">
+  <div class="page-nav"><a href="/">← Рабочий кабинет</a><span id="view-label"></span></div>
+  <p id="load-message" role="status">Открываем профиль…</p><button id="retry" type="button" hidden>Повторить загрузку</button>
+  <div id="reader" hidden>
+    <p id="reader-status" class="message" role="status"></p>
+    <section class="identity" aria-labelledby="profile-name">
+      <div class="cover-photo" aria-hidden="true"></div>
+      <div class="identity-copy">
+        <div class="identity-top"><span id="avatar" aria-hidden="true"></span><span id="profile-type"></span></div>
+        <h1 id="profile-name"></h1><p id="profession"></p><p id="city" hidden></p>
+        <div class="actions" id="identity-actions"></div>
+      </div>
+    </section>
+    <div class="profile-columns">
+      <div class="stack">
+        <section class="sheet" id="services-panel"><div class="panel-heading"><h2>Услуги</h2><button class="text-button" type="button" id="new-service" hidden>+ Добавить услугу</button></div><div id="service-list"></div></section>
+        <section class="sheet" id="experience-panel"><h2>Опыт работы</h2><p id="experience-text" class="prose"></p></section>
+      </div>
+      <div class="stack">
+        <section class="sheet" id="documents-panel"><div class="panel-heading"><h2>Документы и сертификаты</h2></div><div id="document-list"></div><button class="text-button" type="button" id="new-document" hidden>+ Добавить документ</button></section>
+        <section class="sheet sharing" id="sharing" hidden><h2>Карточка для заказчика</h2><p id="share-info"></p><div class="actions" id="share-actions"></div></section>
+      </div>
+    </div>
+  </div>
+  <form id="editor" hidden>
+    <fieldset id="edit-fields">
+      <header class="edit-heading"><h1>Редактирование профиля</h1></header>
+      <section class="sheet"><h2>Основные сведения</h2><div class="fields">
+        <label>Имя или название команды<input id="edit-name" maxlength="100" autocomplete="name" placeholder="Как к вам обращаться"></label>
+        <label>Специализация<input id="edit-profession" maxlength="120" placeholder="Например, мастер инженерных систем"></label>
+        <label>Город или регион<input id="edit-city" maxlength="80" autocomplete="address-level2" placeholder="Где вы принимаете заказы"></label>
+        <label class="wide">Опыт работы<textarea id="edit-experience" rows="3" maxlength="1600" placeholder="Какие задачи вы выполняли и за что отвечали"></textarea></label>
+      </div></section>
+      <section class="sheet"><div class="panel-heading"><h2>Услуги</h2><button type="button" id="append-service">+ Добавить услугу</button></div><div id="service-fields"></div></section>
+      <section class="sheet"><div class="panel-heading"><h2>Документы и сертификаты</h2><button type="button" id="append-document">+ Добавить документ</button></div><p class="muted">В карточке заказчика будут видны название, тип, организация и год выдачи. Скачивать вложения можете только вы.</p><div id="document-fields"></div></section>
+      <div class="actions edit-actions"><button class="primary" id="save-profile" type="submit">Сохранить профиль</button><button type="button" id="cancel-edit">Отменить правки</button></div>
+    </fieldset>
+    <p class="message" role="status" id="edit-status"></p>
+    <button id="reload-profile" type="button" hidden>Загрузить сохранённую версию</button>
+  </form>
+</main>
+</body>
+</html>

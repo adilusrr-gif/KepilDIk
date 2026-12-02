@@ -1,9 +1,11 @@
 import base64
 import io
+import json
 import os
 from pathlib import Path
 import shutil
 import sys
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -11,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import scan_ocr as scan
 from PIL import Image, ImageDraw, ImageFont
 import pypdfium2 as pdf
+from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import Canvas
 
 
 def attachment(raw, media):
@@ -52,11 +56,34 @@ def photo(format):
 
 
 class ScanRecognition(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt" or shutil.which("tesseract"), "Requires a local OCR engine")
+    def test_pdf_with_typed_heading_and_photographed_estimate(self):
+        buffer = io.BytesIO()
+        canvas = Canvas(buffer, pagesize=(600, 350))
+        canvas.drawString(30, 300, "Technical specification and estimated cost of installation")
+        canvas.drawImage(ImageReader(io.BytesIO(photo("PNG"))), 25, 100, 550, 150)
+        canvas.save()
+        result = scan.extract_scan(attachment(buffer.getvalue(), "application/pdf"))
+        self.assertIn("12 шкафов", result["text"].lower())
+        self.assertIn("480000", result["text"])
+
     def test_text_layer_avoids_ocr(self):
         with patch.object(scan, "_recognize", side_effect=AssertionError("unexpected OCR")):
             result = scan.extract_scan(attachment(text_pdf(), "application/pdf"))
         self.assertEqual(result["method"], "pdf_text")
         self.assertEqual(result["text"], "Agreement: 12 desks at 40000 KZT")
+
+    def test_text_limit_counts_only_separators_between_pages(self):
+        pages = [{"page": 1, "method": "pdf_text", "text": "x" * (scan.MAX_TEXT - 3)},
+                 {"page": 2, "method": "pdf_text", "text": "y"}]
+        data = attachment(text_pdf(), "application/pdf")
+        def decoded():
+            return SimpleNamespace(returncode=0, stdout=json.dumps(pages).encode())
+        with patch.object(scan, "_run", return_value=decoded()):
+            self.assertEqual(len(scan.extract_scan(data)["text"]), scan.MAX_TEXT)
+        pages[1]["text"] += "z"
+        with patch.object(scan, "_run", return_value=decoded()), self.assertRaisesRegex(ValueError, "много текста"):
+            scan.extract_scan(data)
 
     @unittest.skipUnless(os.name == "nt" or shutil.which("tesseract"), "Requires a local OCR engine")
     def test_actual_russian_png_jpeg_and_scanned_pdf(self):

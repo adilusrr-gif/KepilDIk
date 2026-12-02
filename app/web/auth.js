@@ -12,9 +12,10 @@
     }
     return result;
   }
-  async function logout() {
+  async function logout(destination) {
     await api("/api/auth/logout", {});
-    location.reload();
+    if (destination) location.replace(destination);
+    else location.reload();
   }
   function partyEditor() {
     const after = byId("qualification");
@@ -37,6 +38,7 @@
       const label = document.createElement("label");
       label.textContent = caption;
       const input = document.createElement("input");
+      input.id = "party-" + name;
       input.name = name; input.maxLength = 240; values[name] = input;
       label.append(input); fields.append(label);
     }
@@ -88,15 +90,21 @@
   const gate = byId("auth-gate");
   if (!gate) {
     partyEditor();
+    const signOut = byId("profile-logout");
+    if (signOut) {
+      byId("profile-account").hidden = false;
+      signOut.onclick = async () => {
+        signOut.disabled = true;
+        try {
+          await logout("/");
+        } catch {
+          signOut.textContent = "Повторить выход";
+          signOut.disabled = false;
+        }
+      };
+    }
     api("/api/auth/me").then(user => {
-      const bar = document.querySelector(".bar .wrap");
-      if (!bar) return;
-      const control = document.createElement("button");
-      control.type = "button";
-      control.className = "small";
-      control.textContent = user.login + " · Выйти";
-      control.addEventListener("click", () => logout().catch(() => {control.textContent = "Повторить выход";}));
-      bar.append(control);
+      if (signOut) byId("account-login").textContent = user.login;
     }).catch(error => {if(error.status === 401) location.reload();});
     return;
   }
@@ -219,6 +227,9 @@
     const audioStatus = byId("intro-audio-status");
     let narration = null;
     speak.title = "Голос Alexey · Higgsfield";
+    function updatePauseLabel() {
+      byId("intro-pause").textContent = paused && !narration ? "Продолжить" : "Пауза";
+    }
     function stopSpeech() {
       if (narration) {
         narration.pause();
@@ -229,10 +240,11 @@
       speak.setAttribute("aria-pressed", "false");
       speak.textContent = "Озвучить";
       audioStatus.textContent = "";
+      updatePauseLabel();
     }
     function schedule() {
       clearTimeout(timer);
-      byId("intro-pause").textContent = paused ? "Продолжить" : "Пауза";
+      updatePauseLabel();
       if (!paused && !welcome.hidden && !document.hidden) timer = setTimeout(() => show(current + 1), 10000);
     }
     function showPhoto() {
@@ -277,7 +289,8 @@
     let opener = byId("intro-skip");
     function displayScreen(focus = false) {
       const mode = location.hash.slice(1);
-      const signingIn = !landing && (mode === "login" || mode === "register" || (roomLink && mode !== "intro"));
+      const signingIn = !landing && (mode === "login" || mode === "register" ||
+        ((roomLink || location.pathname === "/profile") && mode !== "intro"));
       const wasInForm = !gate.hidden;
       welcome.hidden = signingIn; gate.hidden = !signingIn;
       if (signingIn) {
@@ -316,10 +329,11 @@
     byId("intro-prev").onclick = () => {paused = true; show(current - 1);};
     byId("intro-pause").onclick = () => {if (narration) {stopSpeech(); paused = true;} else paused = !paused; schedule();};
     async function playNarration() {
-      paused = true; schedule();
+      paused = true;
       const clip = new Audio(`/audio/intro-${current + 1}.mp3`);
       clip.preload = "none";
       narration = clip;
+      schedule();
       speak.setAttribute("aria-pressed", "true");
       speak.textContent = "Остановить";
       audioStatus.textContent = "Загрузка озвучки…";

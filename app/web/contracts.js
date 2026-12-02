@@ -1,66 +1,134 @@
 "use strict";
+
 (() => {
   if (location.pathname !== "/") return;
-  const id = name => document.getElementById(name);
-  const stage = id("folder-stage"), toggle = id("history-toggle");
-  let contracts = [], loaded = false, loading = false;
+
+  const byId = name => document.getElementById(name);
+  const toggle = byId("history-toggle");
+  const search = byId("history-search");
+  const filter = byId("history-filter");
+  const refresh = byId("history-refresh");
+  const list = byId("history-list");
+  const message = byId("history-message");
+  const count = byId("history-count");
+  const plural = new Intl.PluralRules("ru");
+  const number = new Intl.NumberFormat("ru-RU");
+  const nouns = {one: "договор", few: "договора"};
+  const roomPath = /^\/room\/[A-Za-z0-9_-]{43}$/;
+
+  let contracts = null;
+  let request = null;
+
   function el(tag, text, className) {
-    const item = document.createElement(tag);
-    if (text !== undefined) item.textContent = text;
-    if (className) item.className = className;
-    return item;
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
   }
+
+  function cardFor(item) {
+    const card = el("article", undefined, "contract-sheet");
+    const top = el("div", undefined, "contract-sheet-top");
+    const agreed = item.status === "agreed";
+    top.append(
+      el("span", "№ " + String(item.id).padStart(3, "0")),
+      el("span", agreed ? "Согласован" : "На согласовании", agreed ? "contract-status agreed" : "contract-status")
+    );
+
+    const details = el("dl");
+    const amount = item.total === null ? "Ещё не согласована" : number.format(item.total) + " ₸";
+    details.append(el("dt", "Редакция"), el("dd", item.version), el("dt", "Общая сумма"), el("dd", amount));
+
+    const open = el("a", "Открыть договор", "contract-open");
+    open.href = item.url;
+    open.setAttribute("aria-label", "Открыть договор «" + item.subject + "», № " + item.id);
+    const arrow = el("span", "→");
+    arrow.setAttribute("aria-hidden", "true");
+    open.append(arrow);
+
+    const role = item.role === "customer" ? "Заказчик" : "Исполнитель";
+    card.append(top, el("h3", item.subject), el("p", "Ваша роль · " + role, "contract-role"), details, open);
+    return card;
+  }
+
   function render() {
-    const query = id("history-search").value.trim().toLocaleLowerCase("ru");
-    const status = id("history-filter").value;
-    const filtered = contracts.filter(item => (status === "all" || item.status === status) &&
-      (`${item.subject} ${item.id}`).toLocaleLowerCase("ru").includes(query));
-    const list = id("history-list"); list.replaceChildren();
-    id("history-count").textContent = `${contracts.length} ${new Intl.PluralRules("ru").select(contracts.length) === "one" ? "договор" : new Intl.PluralRules("ru").select(contracts.length) === "few" ? "договора" : "договоров"}`;
-    id("history-message").textContent = !contracts.length ? "Здесь появятся созданные вами заказы и принятые приглашения." :
-      !filtered.length ? "Договоры не найдены. Измените поиск или статус." : `${filtered.length} из ${contracts.length} · Сначала новые заказы`;
-    for (const item of filtered) {
-      const card = el("article", undefined, "contract-sheet");
-      const top = el("div", undefined, "contract-sheet-top");
-      top.append(el("span", `ДЕЛО № ${String(item.id).padStart(3,"0")}`), el("span", item.status === "agreed" ? "Согласован" : "На согласовании", `contract-status ${item.status}`));
-      card.append(top, el("h3", item.subject), el("p", item.role === "customer" ? "Вы — заказчик" : "Вы — исполнитель", "contract-role"));
-      const ruled = el("div", undefined, "contract-ruled"); ruled.setAttribute("aria-hidden", "true");card.append(ruled);
-      const details = el("dl");
-      details.append(el("dt", "Редакция"),el("dd", String(item.version)), el("dt", "Общая сумма"),
-        el("dd", item.total === null ? "Ещё не согласована" : new Intl.NumberFormat("ru-RU").format(item.total) + " ₸"));
-      const open = el("a", "Открыть договор ↗", "contract-open");
-      if (!/^\/room\/[A-Za-z0-9_-]{43}$/.test(item.url)) continue;
-      open.href = item.url;card.append(details,open);list.append(card);
+    if (contracts === null) return;
+    const query = search.value.trim().toLocaleLowerCase("ru");
+    const filtered = contracts.filter(item => {
+      const text = (item.subject + " № " + String(item.id).padStart(3, "0")).toLocaleLowerCase("ru");
+      return (filter.value === "all" || item.status === filter.value) && text.includes(query);
+    });
+    list.replaceChildren(...filtered.map(cardFor));
+    count.textContent = contracts.length + " " + (nouns[plural.select(contracts.length)] || "договоров");
+
+    if (!contracts.length) {
+      message.textContent = "Здесь появятся созданные вами заказы и принятые приглашения.";
+    } else if (!filtered.length) {
+      message.textContent = "Договоры не найдены. Измените поиск или статус.";
+    } else {
+      message.textContent = "Показано " + filtered.length + " из " + contracts.length + " · Сначала новые";
     }
   }
+
   async function load() {
-    if (loading) return;
-    loading = true; id("history-refresh").disabled = true;
-    id("history-message").textContent = "Загружаем договоры…";
+    request?.abort();
+    const current = new AbortController();
+    request = current;
+    refresh.disabled = true;
+    list.setAttribute("aria-busy", "true");
+    message.textContent = "Загружаем договоры…";
+
+    let errorMessage = "Не удалось загрузить историю. Нажмите «Обновить».";
     try {
-      const response = await fetch("/api/contracts", {cache:"no-store"});
-      if (!response.ok) throw new Error(response.status === 401 ? "Сессия завершилась. Войдите в аккаунт повторно." : "Не удалось загрузить историю. Нажмите «Обновить».");
+      const response = await fetch("/api/contracts", {cache: "no-store", signal: current.signal});
+      if (response.status === 401) errorMessage = "Сессия завершилась. Войдите в аккаунт повторно.";
+      if (!response.ok) throw new Error();
       const data = await response.json();
-      if (!Array.isArray(data.contracts)) throw new Error("Не удалось прочитать историю. Нажмите «Обновить».");
-      contracts = data.contracts; loaded = true; render();
-    } catch(error) {
-      id("history-list").replaceChildren();
-      id("history-message").textContent = error.message;
-    } finally {loading = false; id("history-refresh").disabled = false;}
+      if (!Array.isArray(data.contracts) || !data.contracts.every(item => item && roomPath.test(item.url))) {
+        throw new Error();
+      }
+      if (current.signal.aborted) return;
+      contracts = data.contracts;
+      render();
+    } catch {
+      if (current.signal.aborted) return;
+      contracts = null;
+      list.replaceChildren();
+      count.textContent = "—";
+      message.textContent = errorMessage;
+    } finally {
+      if (request === current) {
+        request = null;
+        refresh.disabled = false;
+        list.setAttribute("aria-busy", "false");
+      }
+    }
   }
-  toggle.onclick = () => {
-    const open = toggle.getAttribute("aria-expanded") !== "true";
-    toggle.setAttribute("aria-expanded", String(open));
-    toggle.textContent = open ? "Закрыть папку ↙" : "Открыть папку ↗";
-    stage.classList.toggle("folder-is-open",open);
-    id("history-content").hidden = !open;
-    if (open && !loaded) void load();
-  };
-  stage.addEventListener("keydown", event => {
-    if(event.key === "Escape" && toggle.getAttribute("aria-expanded") === "true") {toggle.click();toggle.focus();}
-  });
-  id("history-search").addEventListener("input",render);
-  id("history-filter").addEventListener("change",render);
-  id("history-refresh").onclick = load;
-  document.addEventListener("contracts-changed",()=>{loaded=false;if(toggle.getAttribute("aria-expanded") === "true")void load();});
+
+  function loadOnOpen() {
+    if (contracts === null && !request) void load();
+  }
+
+  function invalidate() {
+    contracts = null;
+    request?.abort();
+    request = null;
+    if (toggle.getAttribute("aria-expanded") === "true") {
+      void load();
+    } else {
+      list.replaceChildren();
+      list.setAttribute("aria-busy", "false");
+      refresh.disabled = false;
+      count.textContent = "";
+      message.textContent = "";
+    }
+  }
+
+  search.addEventListener("input", render);
+  filter.addEventListener("change", render);
+  refresh.addEventListener("click", load);
+  document.addEventListener("archive-opened", loadOnOpen);
+  document.addEventListener("contracts-changed", invalidate);
+  window.addEventListener("pageshow", event => { if (event.persisted) invalidate(); });
+  if (toggle.getAttribute("aria-expanded") === "true") loadOnOpen();
 })();

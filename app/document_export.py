@@ -24,30 +24,8 @@ class DocumentError(Exception):
         self.status = status
 
 
-def init_documents(conn):
-    conn.executescript("""
-        CREATE TABLE IF NOT EXISTS document_exports (
-            id TEXT PRIMARY KEY, room_id INTEGER NOT NULL REFERENCES rooms(id), version INTEGER NOT NULL,
-            issued TEXT NOT NULL, pdf BLOB NOT NULL, digest TEXT NOT NULL,
-            UNIQUE(room_id, version)
-        );
-        CREATE TABLE IF NOT EXISTS document_signatures (
-            export_id TEXT NOT NULL REFERENCES document_exports(id), role TEXT NOT NULL,
-            signer_ref BLOB NOT NULL, container BLOB NOT NULL, container_digest TEXT, checked TEXT, verdict TEXT,
-            PRIMARY KEY (export_id,role), UNIQUE (export_id,signer_ref)
-        );
-    """)
-    columns = {row[1] for row in conn.execute("PRAGMA table_info(document_signatures)")}
-    for name in ("checked", "verdict", "container_digest"):
-        if name not in columns:
-            conn.execute(f"ALTER TABLE document_signatures ADD COLUMN {name} TEXT")
-    for row_id, container in conn.execute("SELECT rowid,container FROM document_signatures WHERE container_digest IS NULL"):
-        conn.execute("UPDATE document_signatures SET container_digest=? WHERE rowid=?",
-                     (hashlib.sha256(container).hexdigest(), row_id))
-
-
 def _record(conn, room_id, version):
-    row = conn.execute("SELECT * FROM document_exports WHERE room_id=? AND version=?", (room_id, version)).fetchone()
+    row = conn.execute("SELECT * FROM document_exports WHERE room_id=%s AND version=%s", (room_id, version)).fetchone()
     if row is None:
         raise DocumentError(404, "PDF этой редакции ещё не выпущен.")
     return row
@@ -64,11 +42,11 @@ def _public_origin(request_origin):
 
 def _metadata(conn, room):
     docs = []
-    for record in conn.execute("SELECT id,version,digest,issued FROM document_exports WHERE room_id=? ORDER BY version DESC",
+    for record in conn.execute("SELECT id,version,digest,issued FROM document_exports WHERE room_id=%s ORDER BY version DESC",
                                (room["id"],)):
         signatures = {s["role"]: {"verdict": s["verdict"], "checked": s["checked"],
                                   "digest": s["container_digest"]}
-                      for s in conn.execute("SELECT role,container_digest,verdict,checked FROM document_signatures WHERE export_id=?",
+                      for s in conn.execute("SELECT role,container_digest,verdict,checked FROM document_signatures WHERE export_id=%s",
                                            (record["id"],))}
         docs.append({"version": record["version"], "sha256": record["digest"], "issued": record["issued"],
                      "verify": "/verify/" + record["id"], "signatures": signatures})
@@ -79,10 +57,11 @@ def _metadata(conn, room):
 def _new_export(conn, room, origin):
     if not (room["customer_ok"] and room["contractor_ok"]) or json.loads(room["qualification"])["status"] != "approved":
         raise DocumentError(409, "Для выпуска PDF нужны допуск и подтверждения двух сторон.")
-    if conn.execute("SELECT 1 FROM document_exports WHERE room_id=? AND version=?", (room["id"], room["version"])).fetchone():
+    if conn.execute("SELECT 1 FROM document_exports WHERE room_id=%s AND version=%s", (room["id"], room["version"])).fetchone():
         return
-    parties = dict(conn.execute("""SELECT m.role,a.login FROM room_members m JOIN accounts a ON a.id=m.user_id
-                                  WHERE m.room_id=?""", (room["id"],)))
+    parties = {m["role"]: m["login"] for m in conn.execute(
+        """SELECT m.role,a.login FROM room_members m JOIN accounts a ON a.id=m.user_id WHERE m.room_id=%s""",
+        (room["id"],))}
     if not parties.get("customer") or not parties.get("contractor"):
         raise DocumentError(409, "Оба участника должны присоединиться под своими аккаунтами.")
     terms = draft(json.loads(room["customer"]), json.loads(room["contractor"]))
@@ -95,7 +74,7 @@ def _new_export(conn, room, origin):
                          details=party_details(conn, room["id"]))
     except RuntimeError as exc:
         raise DocumentError(503, str(exc)) from None
-    conn.execute("INSERT INTO document_exports(id,room_id,version,issued,pdf,digest) VALUES(?,?,?,?,?,?)",
+    conn.execute("INSERT INTO document_exports(id,room_id,version,issued,pdf,digest) VALUES(%s,%s,%s,%s,%s,%s)",
                  (public_id, room["id"], room["version"], created, data, hashlib.sha256(data).hexdigest()))
 
 
@@ -141,7 +120,7 @@ def _store_signature(conn, room, role, text, replace):
     record = _record(conn, room["id"], room["version"])
     raw, signer = _validate_cms(text, record["pdf"])
     digest = hashlib.sha256(raw).hexdigest()
-    existing = conn.execute("SELECT role,container_digest,verdict FROM document_signatures WHERE export_id=? AND (role=? OR signer_ref=?)",
+    existing = conn.execute("SELECT role,container_digest,verdict FROM document_signatures WHERE export_id=%s AND (role=%s OR signer_ref=%s)",
                             (record["id"], role, signer)).fetchall()
     if existing:
         if len(existing) == 1 and existing[0]["role"] == role and existing[0]["container_digest"] == digest:
@@ -149,19 +128,19 @@ def _store_signature(conn, room, role, text, replace):
         if (len(existing) != 1 or existing[0]["role"] != role or existing[0]["verdict"] == "valid"
                 or existing[0]["container_digest"] != replace):
             raise DocumentError(409, "Контейнер уже принят, изменился или этот подписант указан второй стороной.")
-        conn.execute("DELETE FROM document_signatures WHERE export_id=? AND role=?", (record["id"], role))
-    conn.execute("INSERT INTO document_signatures(export_id,role,signer_ref,container,container_digest) VALUES(?,?,?,?,?)",
+        conn.execute("DELETE FROM document_signatures WHERE export_id=%s AND role=%s", (record["id"], role))
+    conn.execute("INSERT INTO document_signatures(export_id,role,signer_ref,container,container_digest) VALUES(%s,%s,%s,%s,%s)",
                  (record["id"], role, signer, raw, digest))
 
 
 def document_room(conn, row, role, operation_path, method, body, *, origin):
     if method == "GET" and operation_path == "/document":
-        return 200, _metadata(conn, row)
+        with conn.transaction():
+            room = conn.execute("SELECT * FROM rooms WHERE id=%s FOR SHARE", (row["id"],)).fetchone()
+            return 200, _metadata(conn, room)
     if method == "POST" and operation_path in ("/document", "/document/signature"):
-        with conn:
-            if not conn.in_transaction:
-                conn.execute("BEGIN IMMEDIATE")
-            room = conn.execute("SELECT * FROM rooms WHERE id=?", (row["id"],)).fetchone()
+        with conn.transaction():
+            room = conn.execute("SELECT * FROM rooms WHERE id=%s FOR UPDATE", (row["id"],)).fetchone()
             if type(body.get("version")) is not int or body["version"] != room["version"]:
                 raise DocumentError(409, "Редакция изменилась. Откройте актуальные условия.")
             if operation_path == "/document":
@@ -174,30 +153,31 @@ def document_room(conn, row, role, operation_path, method, body, *, origin):
     check = re.fullmatch(r"/document/([1-9][0-9]{0,9})/check/(customer|contractor)", operation_path)
     if check and method == "POST":
         doc = _record(conn, row["id"], int(check[1]))
-        sig = conn.execute("SELECT container FROM document_signatures WHERE export_id=? AND role=?", (doc["id"], check[2])).fetchone()
+        sig = conn.execute("SELECT container FROM document_signatures WHERE export_id=%s AND role=%s", (doc["id"], check[2])).fetchone()
         if sig is None:
             raise DocumentError(404, "У этой стороны ещё нет контейнера.")
         try:
             verdict = documents_trust.verify(sig["container"])
         except documents_trust.ValidatorUnavailable as exc:
             raise DocumentError(503, str(exc)) from None
-        with conn:
-            changed = conn.execute("UPDATE document_signatures SET verdict=?,checked=? WHERE export_id=? AND role=? AND container=?",
+        with conn.transaction():
+            room = conn.execute("SELECT * FROM rooms WHERE id=%s FOR UPDATE", (row["id"],)).fetchone()
+            changed = conn.execute("UPDATE document_signatures SET verdict=%s,checked=%s WHERE export_id=%s AND role=%s AND container=%s",
                                    (verdict, datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
                                     doc["id"], check[2], sig["container"])).rowcount
             if not changed:
                 raise DocumentError(409, "За время проверки контейнер изменился.")
-            return 200, _metadata(conn, conn.execute("SELECT * FROM rooms WHERE id=?", (row["id"],)).fetchone())
+            return 200, _metadata(conn, room)
     match = re.fullmatch(r"/document/([1-9][0-9]{0,9})/(pdf|signature/(customer|contractor))", operation_path)
     if match and method == "GET":
         version = int(match[1])
         doc = _record(conn, row["id"], version)
         if match[2] == "pdf":
             return 200, doc["pdf"], "application/pdf", f"agreement-v{version}.pdf"
-        sig = conn.execute("SELECT container FROM document_signatures WHERE export_id=? AND role=?",
+        sig = conn.execute("SELECT container FROM document_signatures WHERE export_id=%s AND role=%s",
                            (doc["id"], match[3])).fetchone()
         if sig:
-            return 200, sig[0], "application/pkcs7-mime", f"agreement-v{version}-{match[3]}.cms"
+            return 200, sig["container"], "application/pkcs7-mime", f"agreement-v{version}-{match[3]}.cms"
     raise DocumentError(404, "Документ не найден.")
 
 
@@ -206,12 +186,12 @@ def public_verify(conn, path, method):
     if not match or method != "GET":
         raise DocumentError(404, "Запись не найдена.")
     record = conn.execute("""SELECT d.version,d.digest,d.issued,r.version AS current,r.customer_ok,r.contractor_ok
-        FROM document_exports d JOIN rooms r ON r.id=d.room_id WHERE d.id=?""", (match[1],)).fetchone()
+        FROM document_exports d JOIN rooms r ON r.id=d.room_id WHERE d.id=%s""", (match[1],)).fetchone()
     if record is None:
         raise DocumentError(404, "Запись не найдена.")
     status = ("Актуальная редакция" if record["version"] == record["current"] and record["customer_ok"] and record["contractor_ok"]
               else "Архивная редакция")
-    checks = {r["role"]: r for r in conn.execute("SELECT role,verdict,checked FROM document_signatures WHERE export_id=?", (match[1],))}
+    checks = {r["role"]: r for r in conn.execute("SELECT role,verdict,checked FROM document_signatures WHERE export_id=%s", (match[1],))}
     verification = []
     for role, label in (("customer","Заказчик"), ("contractor","Исполнитель")):
         result = checks.get(role)
@@ -224,7 +204,11 @@ def public_verify(conn, path, method):
                     "indeterminate":"валидатор не подтвердил ЭЦП"}[result["verdict"]] + " · " + result["checked"]
         verification.append(f"<li>{label} — {text}</li>")
     page = """<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Проверка документа · KepilDik.kz</title><style>body{font:17px/1.5 Arial,sans-serif;color:#18342c;background:#f4f6f0;max-width:680px;margin:8vh auto;padding:24px}main{background:white;padding:28px;border:1px solid #c5d2c8;border-radius:16px}code{overflow-wrap:anywhere}output{display:block;font-weight:bold}label,input{display:block;margin:.6em 0}</style>
+<title>Проверка документа · KepilDik.kz</title><link rel="stylesheet" href="/contracts.css"><style>
+body{font:17px/1.5 Arial,sans-serif;color:var(--ink);background:var(--bg);max-width:680px;margin:8vh auto;padding:24px}
+main{background:var(--paper);padding:clamp(16px,4vw,28px);border:1px solid var(--line);border-radius:16px}
+code{overflow-wrap:anywhere}output{display:block;font-weight:bold}label,input{display:block;margin:.6em 0}input{max-width:100%;color:var(--ink)}
+input:focus-visible{outline:2px solid var(--green);outline-offset:2px}</style>
 <main><h1>Проверка редакции</h1><p><strong>STATUS</strong> · № VERSION<br>Выпуск ISSUED UTC</p><p>Контрольная сумма исходного PDF (SHA-256)<br><code id="digest">DIGEST</code></p>
 <label>Сравнить свой PDF с выпущенным <input id="file" type="file" accept=".pdf,application/pdf"></label><output id="result" aria-live="polite"></output>
 <h2>Проверка ЭЦП</h2><ul>SIGNATURES</ul><p>Полномочия владельца сертификата представлять сторону сделки требуют отдельного подтверждения.</p></main>

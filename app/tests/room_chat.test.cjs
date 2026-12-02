@@ -11,10 +11,13 @@ class Control extends EventTarget {
     this.checked = false;
     this.value = "";
     this.children = [];
+    this.dataset = {};
+    this.attributes = new Map();
   }
 
   append(...children) { this.children.push(...children); }
   replaceChildren(...children) { this.children = children; }
+  setAttribute(name, value) { this.attributes.set(name, value); }
 }
 
 test("room assistant keeps local choice across refreshes, preserves a failed question and requires cloud opt-in", async () => {
@@ -38,7 +41,8 @@ test("room assistant keeps local choice across refreshes, preserves a failed que
 
   const source = readFileSync(path.join(__dirname, "../web/manager.js"), "utf8");
   vm.runInNewContext(source, {isRoom: true, apiPath: "/api/room/test", api, $: control,
-    el: () => new Control(), document, setInterval() {}, note() {}, crypto: webcrypto});
+    el: () => new Control(), document, window: new EventTarget(), CustomEvent, Event,
+    setInterval() {}, note() {}, crypto: webcrypto});
   const flush = () => new Promise(resolve => setImmediate(resolve));
   async function refresh() {
     document.dispatchEvent(new Event("room-state-changed"));

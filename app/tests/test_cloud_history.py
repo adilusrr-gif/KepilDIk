@@ -1,24 +1,23 @@
 """Provider changes and migration must preserve the audience of earlier conversations."""
 
-from contextlib import closing
 from pathlib import Path
-import sqlite3
 import sys
-import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+APP = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(APP), str(APP.parent / "tools")]
+import database
 import server
+from test_database import temporary_database
 
 
 class CloudHistoryTests(unittest.TestCase):
     def setUp(self):
-        self.db = Path(self.enterContext(tempfile.TemporaryDirectory())) / "rooms.db"
+        self.db = self.enterContext(temporary_database())
         server.initialize(self.db)
-        self.conn = self.enterContext(closing(sqlite3.connect(self.db)))
-        self.conn.row_factory = sqlite3.Row
-        with self.conn:
+        self.conn = self.enterContext(database.connect(self.db))
+        with self.conn.transaction():
             links = server.create_room(self.conn)
         self.buyer = links["customer_url"].split("/")[-1]
         self.contractor = links["contractor_url"].split("/")[-1]
@@ -46,15 +45,14 @@ class CloudHistoryTests(unittest.TestCase):
             generate.assert_called_once()
 
     def test_history_excludes_legacy_local_other_cloud_other_room_and_old_revision(self):
-        # Recreate the last release's history table and migrate a populated DB twice.
-        with self.conn:
-            self.conn.execute("ALTER TABLE manager_messages DROP COLUMN provider")
+        # Messages imported from releases without a provider have a NULL provider.
+        with self.conn.transaction():
             self.conn.execute("""INSERT INTO manager_messages
                 (room_id, role, request_id, version, mode, question, answer, reserved_at)
                 VALUES(1, 'customer', 'legacy', 1, 'ai', 'private-local', 'local response', 0)""")
         server.initialize(self.db)
         server.initialize(self.db)
-        with self.conn:
+        with self.conn.transaction():
             other = server.create_room(self.conn)["customer_url"].split("/")[-1]
         generate = Mock(return_value="Синтетический ответ")
         with patch.object(server, "provider_session", return_value=("gemini", generate)):
@@ -67,7 +65,7 @@ class CloudHistoryTests(unittest.TestCase):
             self.assertEqual(generate.call_args.args[1], [])
             self.ask("same-cloud", "openai", token=self.contractor)
             self.assertEqual([m["question"] for m in generate.call_args.args[1]], ["cloud-B"])
-            with self.conn:
+            with self.conn.transaction():
                 self.conn.execute("UPDATE rooms SET version=2 WHERE id=1")
             self.ask("new-edition", "openai", version=2)
             self.assertEqual(generate.call_args.args[1], [])

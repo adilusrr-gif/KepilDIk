@@ -107,10 +107,10 @@ def _extract(media, language, raw):
             raise ValueError(message or "Не удалось прочитать документ. Проверьте формат, размер и пароль PDF.")
         pages = json.loads(decoder.stdout)
         total = 0
-        for page in pages:
+        for index, page in enumerate(pages):
             if page["method"] == "ocr":
                 page["text"] = _recognize(folder / f"page-{page['page']}.png", language, deadline)
-            total += len(page["text"]) + 2
+            total += len(page["text"]) + (2 if index else 0)
             if total > MAX_TEXT:
                 raise ValueError("Документ содержит слишком много текста. Разделите его на части.")
         text = "\n\n".join(p["text"] for p in pages).strip()
@@ -155,15 +155,24 @@ def _prepare_pdf(folder):
                 if textpage.count_chars() > MAX_TEXT - total:
                     raise ValueError("Разделите документ на части длиной до 24 000 символов.")
                 text = textpage.get_text_bounded().replace("\r\n", "\n").strip()
-                # A scanned page sometimes has only a machine-readable footer or page number.
+                # A typed heading can sit above a photographed estimate. Inspect the text
+                # over sizeable images as well as the page's overall text layer.
                 images = page.get_objects(filter=[pdfraw.FPDF_PAGEOBJ_IMAGE])
-                has_image = False
+                needs_ocr = not text
+                sparse_page = sum(ch.isalnum() for ch in text) < 30
+                w, h = page.get_size()
                 for image in images:
-                    has_image = True
+                    if not isinstance(image, pdf.PdfImage):
+                        continue
                     _bounded_pixels(*image.get_px_size())
-                needs_ocr = not text or (has_image and sum(ch.isalnum() for ch in text) < 30)
+                    left, bottom, right, top = image.get_bounds()
+                    image_area = (right - left) * (top - bottom)
+                    if sparse_page:
+                        needs_ocr = True
+                    elif not needs_ocr and image_area >= w * h / 8:
+                        overlay = textpage.get_text_bounded(left, bottom, right, top)
+                        needs_ocr = sum(ch.isalnum() for ch in overlay) < 30
                 if needs_ocr:
-                    w, h = page.get_size()
                     if not all(math.isfinite(v) and v > 0 for v in (w, h)):
                         raise ValueError("Неверный размер страницы PDF.")
                     with closing(page.render(scale=min(2.8, MAX_EDGE / max(w, h)))) as bitmap:

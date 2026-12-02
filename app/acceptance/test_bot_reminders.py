@@ -3,7 +3,6 @@
 import json
 from pathlib import Path
 import sys
-import tempfile
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -12,12 +11,12 @@ APP = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(APP / "tests"))
 from test_manager_api import background_server
 from demo_sessions import DemoSessions
+from test_database import temporary_database
 
 
 class PersonalReminders(unittest.TestCase):
     def setUp(self):
-        folder = self.enterContext(tempfile.TemporaryDirectory())
-        self.database = Path(folder) / "demo.db"
+        self.database = self.enterContext(temporary_database())
         self.origin = self.enterContext(background_server(self.database))
         self.sessions = DemoSessions(self.origin)
         self.buyer = self.sessions.buyer_cookie

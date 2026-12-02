@@ -4,14 +4,13 @@ import hashlib
 from html.parser import HTMLParser
 import json
 from pathlib import Path
-import subprocess
 import sys
-import tempfile
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-from demo_sessions import DemoSessions
+from demo_sessions import DemoSessions, start_demo_server
+from test_database import temporary_database
 
 
 class RoomMarkup(HTMLParser):
@@ -36,13 +35,7 @@ class RoomMarkup(HTMLParser):
 
 class FirstOrder(unittest.TestCase):
     def setUp(self):
-        temp = tempfile.TemporaryDirectory()
-        self.addCleanup(temp.cleanup)
-        entry = Path(__file__).resolve().parents[1] / "server.py"
-        server = subprocess.Popen(
-            [sys.executable, str(entry), "--port", "0", "--db", str(Path(temp.name) / "order.db")],
-            cwd=temp.name, stdout=subprocess.PIPE, text=True,
-        )
+        server = start_demo_server(self.enterContext(temporary_database()))
         self.addCleanup(server.stdout.close)
         self.addCleanup(server.wait, 5)
         self.addCleanup(server.terminate)

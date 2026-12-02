@@ -1,3 +1,44 @@
+/* Shared KepilDik palette, taken from the sign-in screen. */
+:root {
+  color-scheme: light;
+  --bg: #eee3d1;
+  --paper: #fffcf5;
+  --surface: #f4efdf;
+  --ink: #022826;
+  --muted: #59685e;
+  --muted-soft: #657166;
+  --line: #d8ccba;
+  --line-strong: #bdb7a4;
+  --field-line: #898e7f;
+  --green: #006446;
+  --green-dark: #044537;
+  --green-hover: #034c39;
+  --on-green: #fffef8;
+  --mint: #d9eddf;
+  --mint-edge: #88b89e;
+  --primary-fill: linear-gradient(110deg, var(--green-dark), var(--green));
+  --warning-bg: #f8eed8;
+  --warning-ink: #6b4917;
+  --warning-line: #decba6;
+  --danger: #9c332a;
+  --danger-bg: #f8e5de;
+}
+
+input[type="file"]::file-selector-button {
+  margin-inline-end: .55em;
+  padding: .42em .7em;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--green);
+  font: inherit;
+  cursor: pointer;
+}
+input[type="file"]:not(:disabled)::file-selector-button:hover {
+  background: var(--mint);
+  border-color: var(--green);
+}
+
 .history-content {
   min-width: 0;
   color: var(--ink);
@@ -37,7 +78,7 @@
 }
 
 .archive-toolbar button {
-  color: var(--green-700);
+  color: var(--green);
 }
 
 #history-message {
@@ -68,7 +109,7 @@
 
 .contract-sheet:hover,
 .contract-sheet:focus-within {
-  border-color: var(--green-700);
+  border-color: var(--green);
   box-shadow: var(--shadow-md);
 }
 
@@ -106,13 +147,13 @@
 }
 
 .contract-status.agreed {
-  background: var(--green-100);
-  color: var(--green-700);
+  background: var(--mint);
+  color: var(--green);
 }
 
 .contract-sheet h3 {
   margin: 1.05rem 0 .35rem;
-  color: var(--green-900);
+  color: var(--ink);
   font: 500 clamp(1.2rem, 4cqi, 1.5rem)/1.18 var(--serif);
   letter-spacing: -.025em;
 }
@@ -150,7 +191,7 @@
   min-height: 40px;
   padding-top: .75rem;
   border-top: 1px solid var(--line);
-  color: var(--green-700);
+  color: var(--green);
   font-size: .88rem;
   font-weight: 650;
   text-decoration: none;
@@ -168,7 +209,7 @@
 }
 
 .contract-open:focus-visible::before {
-  outline: 3px solid var(--green-700);
+  outline: 3px solid var(--green);
   outline-offset: 3px;
 }
 

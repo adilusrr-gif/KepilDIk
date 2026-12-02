@@ -1,15 +1,12 @@
 """Exercise the actual room model with a temporary synthetic order. Cloud providers may bill."""
 
 import json
-from pathlib import Path
 import re
-import subprocess
-import sys
-import tempfile
 import time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-from demo_sessions import DemoSessions
+from demo_sessions import DemoSessions, start_demo_server
+from test_database import temporary_database
 
 
 def check(server):
@@ -82,12 +79,37 @@ def check(server):
             raise AssertionError("В ответе появилась календарная дата, отсутствующая в условиях.")
         print(f"Отсутствие срока распознано за {time.monotonic() - start:.1f} с.", flush=True)
 
+        for path, role in ((buyer, "customer"), (vendor, "contractor")):
+            form = request(path)[role]
+            form["items"][0]["acceptance"] += " Обе стороны предусмотрели оплату в течение 10 дней после приёмки."
+            version = request(path, "PUT", {"form": form, "version": version})["version"]
+        before = request(buyer)
+        cases = (
+            ("live-payment-timing", "Через сколько дней после приёмки по этому договору производится оплата?",
+             (r"\b(?:10|десят[ьи])\s+дн", r"при[её]мк"), "Срок оплаты"),
+            ("live-conversation-price", "Во сколько обойдутся шесть карточек по предложению исполнителя?",
+             (r"(?<!\d)60[ \u00a0\u202f]?000\s*(?:₸|тенге\b|KZT\b)", r"исполнител"), "Сумма исполнителя"),
+        )
+        for key, question, expected, label in cases:
+            message = {**payload, "request_id": key, "question": question, "version": version}
+            start = time.monotonic()
+            history = request(buyer + "/manager", "POST", message)["messages"]
+            elapsed = time.monotonic() - start
+            reply = history[-1]
+            print(reply["answer"], flush=True)
+            if (reply["mode"] != "ai" or reply["provider"] != "ollama" or reply["version"] != version
+                    or not all(re.search(pattern, reply["answer"], re.I) for pattern in expected)):
+                raise AssertionError(f"{label}: ответ не соответствует текущей редакции.")
+            if request(buyer + "/manager", "POST", message)["messages"] != history:
+                raise AssertionError("Повтор изменил историю вопросов.")
+            print(f"{label} — проверено за {elapsed:.1f} с.", flush=True)
+        if request(buyer) != before or request(vendor + "/manager")["messages"] != request(buyer + "/manager")["messages"]:
+            raise AssertionError("Состояние редакции или общая история изменились.")
+
 
 if __name__ == "__main__":
-    script = Path(__file__).resolve().parents[1] / "app" / "server.py"
-    with tempfile.TemporaryDirectory() as temp:
-        child = subprocess.Popen([sys.executable, str(script), "--db", str(Path(temp) / "test.db"), "--port", "0"],
-                                 cwd=temp, stdout=subprocess.PIPE, text=True)
+    with temporary_database() as dsn:
+        child = start_demo_server(dsn)
         try:
             check(child)
         except HTTPError as exc:

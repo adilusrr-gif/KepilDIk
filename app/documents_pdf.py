@@ -15,7 +15,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate
+from reportlab.platypus import Flowable, Paragraph, SimpleDocTemplate
 
 
 _font_lock = threading.Lock()
@@ -43,8 +43,8 @@ def build_pdf(terms, parties, version, created, verify_url, *, details=None):
     pdf = SimpleDocTemplate(out, pagesize=A4, leftMargin=23*mm, rightMargin=23*mm,
                             topMargin=31*mm, bottomMargin=24*mm,
                             title="Согласованные условия работ", author="KepilDik.kz")
-    ink = "#18342C"
-    accent = "#0E5443"
+    ink = "#022826"
+    accent = "#006446"
     def style(name, size, leading, font="AgreementRegular", color=ink, **other):
         return ParagraphStyle(name, fontName=font, fontSize=size, leading=leading,
                               textColor=colors.HexColor(color), splitLongWords=1, **other)
@@ -52,13 +52,13 @@ def build_pdf(terms, parties, version, created, verify_url, *, details=None):
     h2 = style("section", 14, 18, "AgreementBold", spaceBefore=13, spaceAfter=4, keepWithNext=1)
     name = style("line", 11, 15, "AgreementBold", spaceBefore=7, spaceAfter=2, keepWithNext=1)
     body = style("body", 10, 15, spaceAfter=2)
-    small = style("small", 9, 13, color="#486557", spaceAfter=3)
+    small = style("small", 9, 13, color="#59685E", spaceAfter=3)
     def para(value, fmt):
         plain = re.sub(r"[\x00-\x08\x0b-\x1f]", " ", str(value))
         return Paragraph(escape(plain).replace("\n", "<br/>"), fmt)
     def amount(n):
         return f"{n:,}".replace(",", " ") + " KZT"
-    blocks = [
+    blocks: list[Flowable] = [
         para("Согласованные условия работ", title),
         para(f"Редакция {version}   ·   Выпущено {created} UTC", small),
         para("Стороны", h2),
@@ -93,7 +93,7 @@ def build_pdf(terms, parties, version, created, verify_url, *, details=None):
         canvas.setFont("AgreementBold", 10)
         canvas.setFillColor(colors.HexColor(accent))
         canvas.drawString(23*mm, height-17*mm, "KEPILDIK.KZ")
-        canvas.setStrokeColor(colors.HexColor("#B7CBBC"))
+        canvas.setStrokeColor(colors.HexColor("#D8CCBA"))
         canvas.line(23*mm, height-21*mm, width-23*mm, height-21*mm)
         canvas.setFont("AgreementRegular", 8)
         canvas.drawRightString(width-23*mm, 13*mm, f"Редакция {version}   /   Страница {doc.page}")

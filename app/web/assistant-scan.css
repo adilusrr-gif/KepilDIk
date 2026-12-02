@@ -1,0 +1,46 @@
+#bot-panel .assistant-scan {min-width:0; margin:0; padding:0; border:0; background:none}
+#bot-panel #ascan-toggle {
+  display:inline-flex; gap:6px; align-items:center; min-height:34px; max-width:100%;
+  padding:3px 9px; border:1px solid transparent; border-radius:20px;
+  color:var(--kb-ink); font:inherit; font-size:13px; font-weight:600; cursor:pointer;
+}
+#ascan-toggle::marker {content:""}
+#ascan-toggle::-webkit-details-marker {display:none}
+#bot-panel #ascan-toggle:hover, #bot-panel .assistant-scan[open] > summary {background:var(--mint)}
+#bot-panel .assistant-scan-body {
+  display:grid; gap:9px; min-width:0; margin:6px 0 9px; padding:12px;
+  border-radius:13px; border:1px solid var(--kb-line); background:var(--paper); color:var(--kb-ink);
+}
+#bot-panel .assistant-scan-body h3, #bot-panel .assistant-scan-body h4 {margin:0; font-size:15px}
+#bot-panel .assistant-scan-body p {margin:0; font-size:12px; line-height:1.45; color:var(--kb-muted)}
+#bot-panel .assistant-scan-body p:empty {display:none}
+#bot-panel .assistant-scan-actions, #bot-panel .assistant-scan-chip {display:flex; flex-wrap:wrap; gap:7px; align-items:end}
+#bot-panel .assistant-scan-picker, #bot-panel .assistant-scan button {
+  position:relative; display:inline-flex; justify-content:center; align-items:center;
+  min-height:36px; margin:0; padding:6px 10px; border:1px solid var(--line); border-radius:9px;
+  background:var(--paper); color:var(--kb-ink); font:inherit; font-weight:600; font-size:12px; cursor:pointer;
+}
+#bot-panel .assistant-scan button:disabled {opacity:.52; cursor:default}
+#bot-panel .assistant-scan-picker input {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer;
+}
+#bot-panel .assistant-scan-picker:focus-within, #bot-panel #ascan-toggle:focus-visible {
+  outline:2px solid var(--green-dark); outline-offset:2px;
+}
+#bot-panel .assistant-scan-language, #bot-panel .assistant-scan-source {
+  display:grid; gap:3px; margin:0; font-size:12px; font-weight:600; color:var(--kb-ink);
+}
+#bot-panel .assistant-scan textarea, #bot-panel .assistant-scan select {
+  padding:7px 9px; min-width:0; margin:0; color:var(--kb-ink);
+  background:var(--paper); border:1px solid var(--line); border-radius:8px; font:inherit; font-size:14px;
+}
+#bot-panel .assistant-scan textarea {width:100%; min-height:82px; resize:vertical; line-height:1.4}
+#bot-panel .assistant-scan-chip {align-items:center; justify-content:space-between; padding:4px 8px; background:var(--mint); border-radius:8px; font-size:12px; overflow-wrap:anywhere}
+#bot-panel #ascan-remove {min-height:28px; padding:3px 7px; border:0; background:transparent}
+#bot-panel .assistant-scan [hidden] {display:none}
+#bot-panel .assistant-scan .assistant-scan-primary {justify-self:start; background:var(--green-dark); color:var(--on-green); border-color:var(--green-dark)}
+#bot-panel #ascan-note {font-weight:600; color:var(--kb-ink)}
+#bot-panel #ascan-preview {display:grid; gap:7px; border-top:1px solid var(--kb-line); padding-top:9px}
+#bot-panel #ascan-preview[hidden] {display:none}
+#bot-panel #ascan-result {display:grid; gap:5px; font-size:13px; white-space:pre-wrap; overflow-wrap:anywhere}
+#bot-panel #ascan-result blockquote {margin:0 0 4px; padding-left:7px; border-left:2px solid var(--mint-edge); font-size:12px}

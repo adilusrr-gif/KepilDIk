@@ -1,7 +1,6 @@
 import json
 from pathlib import Path
 import sys
-import tempfile
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -26,6 +25,21 @@ def fixture():
 
 
 class ContractPreparation(unittest.TestCase):
+    def test_order_total_does_not_price_two_rows_from_overlapping_quotes(self):
+        source = "Монтаж 12 шкафов. Сборка 4 столов. Общая стоимость заказа: 480000 тенге."
+        current = fixture()
+        current.update(subject="Монтаж мебели", subject_quote="Монтаж 12 шкафов.")
+        first = dict(current["items"][0], name="Монтаж шкафов", quote=source)
+        second = dict(first, name="Сборка столов", quantity=4, quote=source.split(". ", 1)[1])
+        current["items"] = [first, second]
+        result = workflow.validate_preview(current, source)
+        self.assertEqual([item["rate"] for item in result["form"]["items"]], [None, None])
+        self.assertTrue(any("распредел" in question for question in result["questions"]))
+        # A global total remains global when the model quotes it in only one row.
+        second.update(quote="Сборка 4 столов.", total=None)
+        result = workflow.validate_preview(current, source)
+        self.assertEqual([item["rate"] for item in result["form"]["items"]], [None, None])
+
     def test_model_cannot_charge_the_order_total_for_each_unit(self):
         current = fixture()
         current["items"][0].update(rate=480000, total=None)
@@ -66,8 +80,7 @@ class ContractPreparation(unittest.TestCase):
         self.assertIn("валюту", " ".join(result["questions"]))
 
     def test_preview_and_replay_through_authenticated_room(self):
-        temp = self.enterContext(tempfile.TemporaryDirectory())
-        base = self.enterContext(background_server(Path(temp)/"test.db"))
+        base = self.enterContext(background_server())
         accounts = DemoSessions(base)
 
         def request(path, payload=None, status=200):
@@ -90,8 +103,13 @@ class ContractPreparation(unittest.TestCase):
             self.assertEqual(request(buyer + "/workflow/provider"), unavailable)
         payload = dict(version=state["version"], source=SOURCE, provider="openai", request_id="test-preview-0123")
         config = SimpleNamespace(provider="openai", model="test")
+        endpoint = buyer + "/workflow/generate"
+        with patch.object(workflow, "resolve_config", return_value=config), patch.object(
+            workflow, "structured_result", side_effect=workflow.ProviderUnavailable("Тестовый API недоступен")
+        ):
+            request(endpoint, payload, 503)
+        self.assertEqual(request(buyer), state)
         with patch.object(workflow, "resolve_config", return_value=config), patch.object(workflow, "structured_result", return_value=fixture()) as call:
-            endpoint = buyer + "/workflow/generate"
             request(endpoint, {**payload, "provider":"gemini"}, 409)
             result = request(endpoint, payload)
             self.assertEqual(result["form"]["items"][0]["rate"], 40000)

@@ -1,15 +1,28 @@
 """Compare two work proposals and build the terms both sides supplied identically."""
 
 from collections import defaultdict
+from typing import Literal, TypedDict
 
 
 _MAX_EXACT_INTEGER = 2**53 - 1  # The web client displays JSON numbers.
-_FIELDS = {
+_FIELDS: dict[Literal["quantity", "unit", "rate", "acceptance"], str] = {
     "quantity": "количество",
     "unit": "единица измерения",
     "rate": "ставка",
     "acceptance": "критерий приёмки",
 }
+
+
+class ComparedItem(TypedDict):
+    name: str
+    quantity: int | None
+    unit: str
+    rate: int | None
+    acceptance: str
+    total: int | None
+    status: str
+    customer: dict | None
+    contractor: dict | None
 
 
 def _text(value):
@@ -56,8 +69,8 @@ def _one_item(items, side, name, issues):
 def _compare_item(name, customer_rows, contractor_rows, issues):
     left = _one_item(customer_rows, "заказчик", name, issues)
     right = _one_item(contractor_rows, "исполнитель", name, issues)
-    row = dict(name=name, quantity=None, rate=None, unit="", acceptance="",
-               total=None, status="disputed", customer=left, contractor=right)
+    row = ComparedItem(name=name, quantity=None, rate=None, unit="", acceptance="",
+                       total=None, status="disputed", customer=left, contractor=right)
     if left is None or right is None:
         return row
 
@@ -73,12 +86,14 @@ def _compare_item(name, customer_rows, contractor_rows, issues):
             issues.append(f"«{name}», {label}: заказчик — «{a}», исполнитель — «{b}».")
         else:
             row[field] = a
-    if len(issues) == before:
-        total = row["quantity"] * row["rate"]
+    quantity, rate = row["quantity"], row["rate"]
+    if len(issues) == before and quantity is not None and rate is not None:
+        total = quantity * rate
         if total > _MAX_EXACT_INTEGER:
             issues.append(f"«{name}»: сумма строки превышает диапазон точного отображения.")
         else:
-            row.update(status="matched", total=total)
+            row["status"] = "matched"
+            row["total"] = total
     return row
 
 
@@ -110,7 +125,7 @@ def draft(customer: dict, contractor: dict) -> dict:
     criteria = [f"{row['name']}: {row['acceptance']}" for row in scope if row["acceptance"]]
     amount = None
     if not issues:
-        total = sum(row["total"] for row in scope)
+        total = sum(line_total for row in scope if (line_total := row["total"]) is not None)
         if total <= _MAX_EXACT_INTEGER:
             amount = total
         else:

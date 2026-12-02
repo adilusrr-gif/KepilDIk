@@ -1,0 +1,42 @@
+#bot-panel .as-tools {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  color: var(--kb-ink);
+}
+#bot-panel .as-tools label {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+#bot-panel .as-tools select, #bot-panel .as-tools input, #bot-panel .as-tools textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  margin: 0;
+  border: 1px solid var(--kb-line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--kb-ink);
+  font: inherit;
+}
+#bot-panel .as-tools select { cursor: pointer; }
+#bot-panel .as-step, #bot-panel .as-offer, #bot-panel .as-offer form, #bot-panel .as-preview,
+#bot-panel .as-lines, #bot-panel .as-recovery { display: grid; gap: 8px; }
+#bot-panel .as-step { padding: 12px; border: 1px solid var(--kb-line); border-radius: 13px; background: var(--surface); }
+#bot-panel .as-step p, #bot-panel .as-notice { margin: 0; overflow-wrap: anywhere; font-size: 13px; }
+#bot-panel .as-step ul { padding-inline-start: 19px; font-size: 13px; list-style: disc; overflow-wrap: anywhere; }
+#bot-panel .as-lines details { padding: 8px; border: 1px solid var(--kb-line); border-radius: 9px; }
+#bot-panel .as-lines summary { padding: 0; font-size: 13px; cursor: pointer; overflow-wrap: anywhere; }
+#bot-panel .as-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding-top: 8px; }
+#bot-panel .as-fields > :first-child, #bot-panel .as-fields > :last-child { grid-column: 1 / -1; }
+#bot-panel .as-preview { padding: 10px; border-radius: 10px; background: var(--mint); }
+#bot-panel .as-preview h4 { margin: 0; font-size: 15px; font-family: inherit; color: var(--kb-brand); }
+#bot-panel .as-preview button, #bot-panel .as-offer button[type="submit"] {
+  background: var(--kb-brand); border-color: var(--kb-brand); color: var(--paper);
+}
+#bot-panel .as-notice:empty { display: none; }

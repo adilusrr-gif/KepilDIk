@@ -3,16 +3,19 @@ import base64
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 import sys
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+APP = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(APP), str(APP.parent / "tools")]
 from asn1crypto import cms, keys, x509
 import pypdfium2
 import document_export as docs
 import documents_trust
+import database
+import server
+from test_database import temporary_database
 
 
 def synthetic_cms(pdf, serial=1, usage="email_protection"):
@@ -37,19 +40,21 @@ def synthetic_cms(pdf, serial=1, usage="email_protection"):
 
 class ExportTests(unittest.TestCase):
     def setUp(self):
-        self.db = sqlite3.connect(":memory:")
-        self.addCleanup(self.db.close)
-        self.db.row_factory = sqlite3.Row
-        self.db.executescript("""CREATE TABLE rooms(id,version,customer,contractor,customer_ok,contractor_ok,qualification);
-            CREATE TABLE accounts(id,login); CREATE TABLE room_members(room_id,role,user_id);
-            CREATE TABLE room_party_details(room_id,role,name,signer,authority);
-            INSERT INTO room_party_details VALUES(1,'customer','Buyer ltd','Authorized representative','Charter');
-            INSERT INTO accounts VALUES(1,'private-owner'),(2,'private-provider');
-            INSERT INTO room_members VALUES(1,'customer',1),(1,'contractor',2);""")
+        dsn = self.enterContext(temporary_database())
+        database.initialize(dsn)
+        self.db = self.enterContext(database.connect(dsn))
         form = json.dumps({"subject":"Дизайн каталога", "currency":"KZT", "items":[
             {"name":"Карточка товара", "unit":"шт.", "quantity":6,"rate":10000,"acceptance":"PNG и исходник."}]})
-        self.db.execute("INSERT INTO rooms VALUES(1,5,?,?,1,1,?)", (form,form,'{"status":"approved"}'))
-        docs.init_documents(self.db)
+        with self.db.transaction():
+            server.create_room(self.db)
+            self.db.execute("UPDATE rooms SET version=5,customer=%s,contractor=%s,customer_ok=1,contractor_ok=1,qualification=%s",
+                            (form, form, '{"status":"approved"}'))
+            for role, login in (("customer", "private-owner"), ("contractor", "private-provider")):
+                account = self.db.execute("""INSERT INTO accounts(login,canonical_login,salt,verifier,iterations)
+                    VALUES (%s,%s,%s,%s,600000) RETURNING id""", (login, login, b"test-salt", b"test-verifier")).fetchone()
+                self.db.execute("INSERT INTO room_members(room_id,role,user_id) VALUES(1,%s,%s)", (role, account["id"]))
+            self.db.execute("""INSERT INTO room_party_details(room_id,role,name,signer,authority)
+                VALUES(1,'customer','Buyer ltd','Authorized representative','Charter')""")
 
     def call(self, path, method="GET", body=None, role="customer"):
         room = self.db.execute("SELECT * FROM rooms").fetchone()
@@ -76,7 +81,7 @@ class ExportTests(unittest.TestCase):
         for sensitive in ("private-owner","private-provider","Дизайн каталога","Buyer ltd","Authorized representative","Charter"):
             self.assertNotIn(sensitive,page)
         self.assertIn("Актуальная редакция",page)
-        with self.db:
+        with self.db.transaction():
             self.db.execute("UPDATE rooms SET version=6,customer_ok=0")
         with self.assertRaises(docs.DocumentError):
             self.call("/document","POST",{"version":6})
@@ -100,6 +105,13 @@ class ExportTests(unittest.TestCase):
         self.assertEqual(set(second["signatures"]),{"customer","contractor"})
         self.assertTrue(all(s["verdict"] is None for s in second["signatures"].values()))
         self.assertEqual(self.call("/document/5/signature/customer")[1],base64.b64decode(first))
+        with patch.object(documents_trust, "verify", side_effect=documents_trust.ValidatorUnavailable("Сервис недоступен")):
+            with self.assertRaises(docs.DocumentError) as rejected:
+                self.call("/document/5/check/customer", "POST")
+        self.assertEqual(rejected.exception.status, 503)
+        stored = self.call("/document")[1]["documents"][0]["signatures"]["customer"]
+        self.assertIsNone(stored["verdict"])
+        self.assertEqual(stored["digest"], hashlib.sha256(base64.b64decode(first)).hexdigest())
         with patch.object(documents_trust,"verify",return_value="invalid"):
             self.call("/document/5/check/customer","POST")
         self.assertIn("ЭЦП отклонена",docs.public_verify(self.db,doc["verify"],"GET")[1].decode())

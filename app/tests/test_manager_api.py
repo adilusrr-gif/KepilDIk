@@ -2,11 +2,10 @@
 
 import json
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
-from http.server import ThreadingHTTPServer
+from contextlib import contextmanager, nullcontext
+from http.client import RemoteDisconnected
 from pathlib import Path
 import sys
-import tempfile
 from threading import Event, Thread
 import unittest
 from unittest.mock import Mock, patch
@@ -18,6 +17,7 @@ sys.path.insert(0, str(APP))
 import server
 sys.path.insert(0, str(APP.parent / "tools"))
 from demo_sessions import DemoSessions
+from test_database import temporary_database
 
 
 @contextmanager
@@ -28,10 +28,11 @@ def cloud_reply(**options):
 
 
 @contextmanager
-def background_server(database):
-    server.initialize(database)
-    with ThreadingHTTPServer(("127.0.0.1", 0), server.Handler) as http:
-        http.database = database
+def background_server(database=None):
+    storage = temporary_database() if database is None else nullcontext(database)
+    with storage as dsn, server.AgreementHTTPServer(("127.0.0.1", 0), server.Handler) as http:
+        server.initialize(dsn)
+        http.database = dsn
         thread = Thread(target=http.serve_forever, kwargs={"poll_interval": 0.05})
         thread.start()
         try:
@@ -43,8 +44,7 @@ def background_server(database):
 
 class ManagerApiTests(unittest.TestCase):
     def setUp(self):
-        temp = self.enterContext(tempfile.TemporaryDirectory())
-        self.db = Path(temp) / "room.sqlite"
+        self.db = self.enterContext(temporary_database())
         self.base = self.enterContext(background_server(self.db))
         self.enterContext(patch.object(server, "provider_info", return_value={"available": True, "label": "Тест"}))
         self.sessions = DemoSessions(self.base)
@@ -135,3 +135,13 @@ class ManagerApiTests(unittest.TestCase):
         self.ask(self.buyer, "Вопрос", use_ai="true", status=400)
         self.call("/api/room/" + "x" * 43 + "/manager", status=404)
         self.assertEqual(self.call(self.buyer + "/manager")["messages"], [])
+
+    def test_client_disconnect_after_commit_allows_retry_without_a_duplicate(self):
+        with patch.object(server.AgreementHTTPServer, "handle_error") as server_error:
+            with patch.object(server.Handler, "reply", side_effect=ConnectionAbortedError()):
+                with self.assertRaises(RemoteDisconnected):
+                    self.ask(self.buyer, "Какой следующий шаг?", "disconnect")
+            server_error.assert_not_called()
+        messages = self.ask(self.buyer, "Какой следующий шаг?", "disconnect")["messages"]
+        self.assertEqual(len(messages), 1)
+        self.assertEqual(messages, self.call(self.seller + "/manager")["messages"])

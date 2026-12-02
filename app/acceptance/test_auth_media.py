@@ -3,13 +3,13 @@
 from pathlib import Path
 import sys
 import tempfile
-import threading
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
+from test_manager_api import background_server
 import server
 
 
@@ -20,14 +20,7 @@ class AuthBackground(unittest.TestCase):
         self.media = folder / "media"
         self.media.mkdir()
         self.enterContext(patch.object(server, "WEB", folder / "index.html"))
-        httpd = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), server.Handler))
-        httpd.database = folder / "accounts.sqlite3"
-        server.initialize(httpd.database)
-        thread = threading.Thread(target=httpd.serve_forever)
-        thread.start()
-        self.addCleanup(thread.join)
-        self.addCleanup(httpd.shutdown)
-        self.origin = f"http://127.0.0.1:{httpd.server_port}"
+        self.origin = self.enterContext(background_server())
 
     def fetch(self, path, *, method="GET", headers=None, status=200):
         req = Request(self.origin + path, method=method, headers=headers or {})

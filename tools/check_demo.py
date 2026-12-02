@@ -1,4 +1,4 @@
-"""Run the product's required demo scenarios from app/ using Python's standard library."""
+"""Run the product's required HTTP and Chromium demo scenarios from app/."""
 
 import os
 from pathlib import Path
