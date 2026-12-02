@@ -1,0 +1,184 @@
+"use strict";
+
+(() => {
+  if (!isRoom) return;
+
+  const endpoint = apiPath + "/manager";
+  const panel = $("manager");
+  const question = $("manager-question");
+  const useAI = $("manager-use-ai");
+  const history = $("manager-history");
+  const prompts = [
+    ["Следующий шаг", "Какой мой следующий шаг по договору?"],
+    ["Спорные пункты", "Какие расхождения в предложениях нужно согласовать?"],
+    ["Приёмка", "Что проверить перед приёмкой результата?"],
+    ["Формулировка", "Предложи формулировку для согласования спорного пункта."],
+  ];
+  let snapshot = null;
+  let lastMessages = "";
+  let reading = false;
+  let posting = false;
+  let sequence = 0;
+  let lastAttempt = null;
+  let transportError = false;
+  let roomChanged = false;
+
+  for (const [label, text] of prompts) {
+    const button = el("button", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      question.value = text;
+      question.dispatchEvent(new Event("input"));
+      question.focus();
+    });
+    $("manager-prompts").append(button);
+  }
+
+  function updateControls() {
+    const available = Boolean(snapshot?.provider?.available);
+    if (!available) useAI.checked = false;
+    $("manager-ai-option").hidden = !available;
+    $("manager-provider-label").textContent = "Спросить через API" + (snapshot?.provider?.label ? " · " + snapshot.provider.label : "");
+    $("manager-disclosure").textContent = useAI.checked
+      ? "После отправки выбранный сервис получит вопрос, условия этой редакции и недавние сообщения, отправленные ему ранее. Вопрос и ответ увидят оба участника."
+      : (available ? "Сейчас выбран ответ по правилам." : (snapshot?.provider?.reason || "Сейчас доступен режим правил.")) + " Вопрос и ответ увидят оба участника.";
+    $("manager-send").textContent = posting ? "Готовим ответ…" : "Задать вопрос";
+    $("manager-send").disabled = posting || !snapshot || !question.value.trim();
+    question.readOnly = posting;
+    useAI.disabled = posting;
+    $("manager-prompts").inert = posting;
+    $("manager-fallback").disabled = posting;
+  }
+
+  function renderHistory(data) {
+    // A periodic refresh of an unchanged conversation must preserve selection and scroll.
+    const key = JSON.stringify([data.version, data.messages]);
+    if (key === lastMessages) return;
+    lastMessages = key;
+    const atEnd = history.scrollHeight - history.clientHeight - history.scrollTop < 12;
+    const entries = data.messages.map(message => {
+      const item = el("li", null, "manager-entry");
+      const author = titleByRole[message.role];
+      const older = message.version !== data.version;
+      item.append(
+        el("div", author + (message.role === data.role ? " (вы)" : "") + " · редакция " +
+          message.version + (older ? " · прежние условия" : ""), older ? "meta outdated" : "meta"),
+        el("p", message.question),
+        el("p", message.mode === "ai" ? "Ответ ИИ" : "Ответ по правилам", "meta"),
+        el("p", message.answer, "reply")
+      );
+      return item;
+    });
+    history.replaceChildren(...entries);
+    $("manager-empty").hidden = entries.length > 0;
+    if (atEnd && panel.open) history.scrollTop = history.scrollHeight;
+  }
+
+  function render(data) {
+    if (snapshot?.provider?.id !== data.provider?.id) useAI.checked = false;
+    snapshot = data;
+    $("manager-summary").textContent = data.guide.summary;
+    $("manager-role-guide").textContent = data.role === "customer"
+      ? "Следующий шаг заказчика" : "Следующий шаг исполнителя";
+    $("manager-steps").replaceChildren(...data.guide.steps.map(step => el("li", step)));
+    $("manager-revision").textContent = "Редакция " + data.version;
+    renderHistory(data);
+    updateControls();
+  }
+
+  async function reload() {
+    if (posting || reading) return;
+    const ticket = ++sequence;
+    reading = true;
+    roomChanged = false;
+    try {
+      const data = await api(endpoint);
+      if (ticket !== sequence) return;
+      render(data);
+      if (transportError) {
+        note("manager-note", "");
+        transportError = false;
+      }
+    } catch (error) {
+      if (ticket !== sequence) return;
+      transportError = true;
+      if (!snapshot) $("manager-summary").textContent = "Не удалось загрузить подсказку";
+      note("manager-note", error.message, true);
+    } finally {
+      if (ticket === sequence) {
+        reading = false;
+        if (roomChanged) reload();
+      }
+    }
+  }
+
+  function requestId() {
+    return Array.from(crypto.getRandomValues(new Uint8Array(16)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  async function send() {
+    const text = question.value.trim();
+    if (posting || !snapshot || !text) return;
+    const input = {version: snapshot.version, question: text, use_ai: useAI.checked};
+    if (input.use_ai) input.provider = snapshot.provider.id;
+    const signature = JSON.stringify(input);
+    if (!lastAttempt || lastAttempt.signature !== signature) {
+      lastAttempt = {signature, id: requestId()};
+    }
+    posting = true;
+    ++sequence;
+    reading = false;
+    $("manager-fallback").hidden = true;
+    note("manager-note", "");
+    transportError = false;
+    updateControls();
+    let refreshNeeded = false;
+    try {
+      const data = await api(endpoint, "POST", {...input, request_id: lastAttempt.id});
+      question.value = "";
+      lastAttempt = null;
+      render(data);
+      history.scrollTop = history.scrollHeight;
+      note("manager-note", "Ответ добавлен в общую историю.");
+    } catch (error) {
+      if (error.status === 409) {
+        refreshNeeded = true;
+        note("manager-note", error.message + " Вопрос сохранён в поле. Сверьте редакцию перед повторной отправкой.", true);
+      } else {
+        $("manager-fallback").hidden = !(error.status === 503 && input.use_ai);
+        note("manager-note", error.message, true);
+      }
+    } finally {
+      posting = false;
+      updateControls();
+      if (refreshNeeded || roomChanged) await reload();
+    }
+  }
+
+  question.addEventListener("input", () => {
+    $("manager-fallback").hidden = true;
+    updateControls();
+  });
+  useAI.addEventListener("change", () => {
+    $("manager-fallback").hidden = true;
+    updateControls();
+  });
+  $("manager-fallback").addEventListener("click", () => {
+    useAI.checked = false;
+    send();
+  });
+  $("manager-form").addEventListener("submit", event => {
+    event.preventDefault();
+    send();
+  });
+  panel.addEventListener("toggle", () => { if (panel.open) reload(); });
+  document.addEventListener("room-state-changed", () => {
+    roomChanged = true;
+    reload();
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) reload(); });
+  setInterval(() => { if (panel.open && !document.hidden) reload(); }, 3000);
+  panel.hidden = false;
+  reload();
+})();

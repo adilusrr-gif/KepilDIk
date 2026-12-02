@@ -1,0 +1,63 @@
+{
+  "repository": "https://github.com/affaan-m/ECC.git",
+  "ref": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+  "skills": [
+    {
+      "name": "product-lens",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\product-lens",
+      "files_sha256": {
+        "SKILL.md": "58b82c847304b0c4fbf456c1f4ae9205f3733e011f8cbdeed30687f111a098c6"
+      }
+    },
+    {
+      "name": "search-first",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\search-first",
+      "files_sha256": {
+        "SKILL.md": "76835db48dd910061d2e4271b1151793d2fddbabeb2d2866eed068b3580c55d5"
+      }
+    },
+    {
+      "name": "api-connector-builder",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\api-connector-builder",
+      "files_sha256": {
+        "SKILL.md": "00a0d01e234f213d343f0040bbebd56e042978768ce5bb7117776a75bd9547e8"
+      }
+    },
+    {
+      "name": "cost-aware-llm-pipeline",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\cost-aware-llm-pipeline",
+      "files_sha256": {
+        "SKILL.md": "2d6c19c2d21a473db8720c4f723f17d265eeec48f84614f0169be2df2fbe28ff"
+      }
+    },
+    {
+      "name": "regex-vs-llm-structured-text",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\regex-vs-llm-structured-text",
+      "files_sha256": {
+        "SKILL.md": "5d7d04591ad656ba7b8064b2fa25e83936f8bd077449dac6cc599b4c41ce662a"
+      }
+    },
+    {
+      "name": "eval-harness",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\eval-harness",
+      "files_sha256": {
+        "SKILL.md": "3a5339a5a80099a5c9d55da9b6c8e05a690f5befc6f78d779c75dd79d818ca07"
+      }
+    },
+    {
+      "name": "verification-loop",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\verification-loop",
+      "files_sha256": {
+        "SKILL.md": "9ee288d426660b0c785f534a003a4960fb4d8083a21302d8a4fd9b035b2edbb1"
+      }
+    },
+    {
+      "name": "security-review",
+      "installed_path": "C:\\Users\\adilu\\.codex\\skills\\security-review",
+      "files_sha256": {
+        "cloud-infrastructure-security.md": "7d9a83852475a9396e04c59c73df84ac24ee0f41322016de7c11c62138c2a8ca",
+        "SKILL.md": "58fe0f172e73c3f870cb2e65b9dc171316643808e95e8c1a2b6ea59fc3291760"
+      }
+    }
+  ]
+}

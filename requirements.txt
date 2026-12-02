@@ -1,0 +1,4 @@
+Pillow==12.1.1
+pypdfium2==5.10.1
+reportlab==4.4.10
+asn1crypto==1.5.1

@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>KepilDik.kz — Допуск и условия работ</title>
+<link rel="icon" href="/logo-mark.png" type="image/png">
+<style>
+/* ---------- Design tokens ---------- */
+:root{
+  --bg:#F2F4EB; --paper:#FFFFFE; --surface:#F8FAF3;
+  --ink:#121D16; --muted:#48544D; --muted-soft:#5C6960;
+  --line:#DBE1D1; --line-strong:#C2CBB6;
+  --green-900:#022826; --green-700:#0E5443; --green-600:#00A874; --green-100:#DFF5EC;
+  --warning-bg:#FFF3DC; --warning-ink:#6B3C0C; --warning-line:#E4CC9D;
+  --danger:#9C301F;
+  --radius-sm:8px; --radius-md:12px; --radius-lg:18px;
+  --shadow-sm:0 1px 2px rgba(18,29,22,.05), 0 1px 1px rgba(18,29,22,.04);
+  --shadow-md:0 10px 28px -12px rgba(18,29,22,.22);
+  --shadow-lg:0 24px 56px -20px rgba(18,29,22,.28);
+  --sans:Inter,"Segoe UI",Arial,sans-serif; --serif:"PT Serif",Georgia,serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+[hidden]{display:none!important}
+a{color:var(--green-700)}
+button,input,select,textarea{font:inherit}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.14}
+h1,h2{font-family:var(--serif);font-weight:500;letter-spacing:-.03em;color:var(--green-900)}
+h3{font-size:1rem;font-weight:650}
+.wrap{width:min(1192px,calc(100% - 64px));margin:auto}
+.muted{color:var(--muted)}
+.micro{font-size:.84rem;line-height:1.5}
+.icon{display:inline-flex;flex:none;width:1em;height:1em}
+.icon svg{width:100%;height:100%}
+
+/* ---------- Buttons & form controls ---------- */
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;min-height:44px;padding:.62rem 1.05rem;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:var(--paper);color:var(--green-700);cursor:pointer;text-decoration:none;font-weight:600;line-height:1.3;box-shadow:var(--shadow-sm)}
+button:hover:not(:disabled),.btn:hover{background:var(--green-100);border-color:#9EB092;color:var(--green-900)}
+button:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+button.primary,.btn.primary{background:var(--green-700);border-color:var(--green-700);color:#fff;box-shadow:0 1px 2px rgba(14,58,40,.3)}
+button.primary:hover:not(:disabled),.btn.primary:hover{background:var(--green-900);border-color:var(--green-900);color:#fff}
+button.ghost{background:transparent;border-color:transparent;box-shadow:none;padding-inline:.4rem;color:var(--muted)}
+button.ghost:hover:not(:disabled){background:var(--green-100);color:var(--green-900)}
+.small{min-height:34px;font-size:.84rem;padding:.4rem .75rem}
+label{display:block;font-size:.86rem;font-weight:650;color:var(--ink);min-width:0}
+input,textarea,select{width:100%;min-width:0;border:1px solid var(--line-strong);border-radius:7px;padding:.6rem .7rem;margin:.35rem 0 0;color:var(--ink);background:#fff;line-height:1.4;transition:border-color .15s,box-shadow .15s}
+textarea{resize:vertical;min-height:64px}
+input:hover,textarea:hover,select:hover{border-color:#9EB092}
+input:focus,textarea:focus,select:focus,button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #86B85C;outline-offset:2px}
+input:focus,textarea:focus,select:focus{border-color:var(--green-600);box-shadow:0 0 0 3px rgba(28,122,82,.14)}
+@media(prefers-reduced-motion:no-preference){button,.btn,input,textarea,select,.chev{transition:background-color .15s,border-color .15s,box-shadow .15s,color .15s,transform .2s}}
+
+/* ---------- Top bar ---------- */
+.bar{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40}
+.bar .wrap{height:72px;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.brand{display:flex;align-items:center;gap:.65rem;text-decoration:none;font-weight:700;font-size:1.22rem;letter-spacing:-.04em;color:var(--ink)}
+.mark{width:34px;height:34px;flex:none;display:block;object-fit:contain}
+.role-tag{display:inline-flex;align-items:center;gap:.5rem;font-size:.86rem;font-weight:600;color:var(--green-900);background:var(--green-100);border-radius:99px;padding:.4rem .8rem}
+.dot{width:7px;height:7px;flex:none;display:inline-block;background:var(--green-600);border-radius:100%}
+
+/* ---------- Cards ---------- */
+.card{border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper);padding:clamp(1.1rem,2.4vw,1.75rem);box-shadow:var(--shadow-sm)}
+details{border-top:1px solid var(--line);padding-top:1rem}
+summary{font-weight:650;cursor:pointer;color:var(--green-700);list-style:none}
+summary::-webkit-details-marker{display:none}
+.chev{width:18px;height:18px;flex:none;display:inline-grid;place-items:center;color:var(--green-700);transition:transform .2s}
+[open]>summary .chev{transform:rotate(180deg)}
+
+/* ---------- Landing ---------- */
+.landing{display:grid;grid-template-columns:1.08fr .92fr;align-items:center;gap:6%;padding:clamp(3rem,7vw,6rem) 0 3.6rem}
+.kicker{display:flex;align-items:center;gap:.6rem;font-size:.76rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--green-700)}
+.kicker:before{content:"";width:1.7rem;border-top:2px solid var(--green-600)}
+.landing h1{font-size:clamp(2.9rem,5vw,4.6rem);line-height:1.06;margin:1.15rem 0 1.3rem}
+.intro{font-size:clamp(1rem,1.5vw,1.14rem);color:var(--muted);max-width:33rem;line-height:1.6}
+.cta{display:flex;align-items:center;gap:1rem;margin:1.9rem 0 .8rem;flex-wrap:wrap}
+.cta button{min-height:50px;padding-inline:1.35rem;font-size:1rem}
+.trust-row{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin:1.2rem 0 0;padding:0;list-style:none}
+.trust-row li{display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted-soft);font-weight:500}
+.trust-row .icon{color:var(--green-600)}
+
+.preview{background:linear-gradient(165deg,#DDEBD0,#CFE3C0);border-radius:var(--radius-lg);padding:clamp(18px,3vw,36px);position:relative;isolation:isolate;overflow:hidden;box-shadow:var(--shadow-md)}
+.preview:before{content:"";position:absolute;inset:0;opacity:.22;background-image:radial-gradient(circle,#8CA583 1px,transparent 1.4px);background-size:22px 22px;z-index:-1}
+.sheet{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-lg);padding:clamp(1.15rem,2.4vw,1.9rem);overflow:hidden}
+.sheet:before{content:"";position:absolute;background:var(--green-700);inset:0 auto 0 0;width:5px}
+.sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-bottom:1px solid var(--line);padding-bottom:.9rem;font-size:.78rem;color:var(--muted-soft);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.sheet-heading .pill{background:var(--warning-bg);color:var(--warning-ink)}
+.preview h2{font-size:clamp(1.45rem,2.6vw,1.85rem);margin:1.2rem 0 1.1rem;color:var(--ink)}
+.sample-row{display:flex;justify-content:space-between;gap:1rem;margin:.6rem 0;font-size:.89rem}
+.sample-row strong{text-align:right;font-weight:650}
+.sample-total{border-top:1px solid var(--line);margin-top:1.1rem;padding-top:.95rem;align-items:center}
+.price{font-family:var(--serif);font-size:1.55rem;color:var(--green-900)}
+
+.how{border-top:1px solid var(--line);padding:3rem 0}
+.section-title{font-size:1.9rem;margin-bottom:.4rem}
+.section-sub{color:var(--muted);max-width:40rem;margin-bottom:1.8rem}
+.how-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem}
+.how-step{position:relative;padding:1.4rem 1.3rem 1.3rem;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--paper);box-shadow:var(--shadow-sm)}
+.how-num{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:9px;background:var(--green-100);color:var(--green-900);font-family:var(--serif);font-weight:700;margin-bottom:.8rem}
+.how-step h3{font-size:1.05rem;margin-bottom:.4rem}
+.how-step p{color:var(--muted);font-size:.9rem;line-height:1.55}
+
+.invites{border-top:1px solid var(--line);padding:2.6rem 0 3.6rem}
+.invites h2{font-size:1.9rem}
+.invite-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:1.1rem}
+.invite-grid .actions{margin-top:.75rem}
+.invite-url{font-family:ui-monospace,monospace;font-size:.8rem}
+.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.message{min-height:0;margin:.55rem 0;font-size:.89rem;overflow-wrap:anywhere}
+.message:empty{display:none}
+.error{color:var(--danger);font-weight:600}
+.foot{border-top:1px solid var(--line);margin-top:1.5rem}
+.foot .wrap{padding:1.2rem 0;color:var(--muted-soft);font-size:.78rem}
+
+/* ---------- Room: header & stepper ---------- */
+.room{padding:2.1rem 0}
+.room-head{display:flex;align-items:end;justify-content:space-between;gap:1.5rem;margin:0 0 1.1rem;flex-wrap:wrap}
+.room-head h1{font-size:clamp(2.1rem,4vw,3.2rem);margin:.4rem 0}
+.pill{display:inline-flex;align-items:center;gap:.4rem;border:1px solid transparent;border-radius:99px;padding:.3rem .75rem;font-size:.8rem;color:var(--green-900);font-weight:650;background:var(--green-100);white-space:nowrap}
+.stepper{display:flex;flex-wrap:wrap;gap:0;list-style:none;margin:0 0 1.5rem;padding:.25rem;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-sm)}
+.stepper li{flex:1 1 0;display:flex;align-items:center;gap:.6rem;padding:.65rem .9rem;border-radius:9px;min-width:11rem}
+.step-num{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:99px;font-size:.78rem;font-weight:700;background:var(--line);color:var(--muted-soft)}
+.step-label{font-size:.86rem;font-weight:650;color:var(--muted-soft);line-height:1.3}
+.stepper li.is-done .step-num{background:var(--green-700);color:#fff}
+.stepper li.is-done .step-num .icon{width:.75em;height:.75em}
+.stepper li.is-done .step-label{color:var(--green-700)}
+.stepper li.is-current{background:var(--green-100)}
+.stepper li.is-current .step-num{background:var(--green-700);color:#fff}
+.stepper li.is-current .step-label{color:var(--green-900)}
+
+.room-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.92fr);gap:1.1rem;align-items:start}
+.stack{display:grid;gap:1.1rem}
+.panel-header{display:flex;justify-content:space-between;align-items:center;gap:.6rem;margin-bottom:1.1rem}
+.panel-header h2,.draft h2{font-size:1.55rem}
+.item{border:0;border-top:1px solid var(--line);padding:.9rem 0 .5rem;margin:1rem 0;min-width:0}
+.item-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem}
+.item-head h3{color:var(--green-700);font-size:.95rem}
+.numeric{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:.65rem;margin:.65rem 0}
+.end-actions{padding-top:.9rem;margin-top:.9rem;border-top:1px solid var(--line);justify-content:space-between}
+.callout{display:flex;gap:.7rem;align-items:flex-start;color:var(--warning-ink);background:var(--warning-bg);border:1px solid var(--warning-line);padding:.8rem 1rem;border-radius:var(--radius-sm);margin:.8rem 0;font-size:.87rem;line-height:1.5}
+.callout .icon{flex:none;margin-top:.1rem}
+.callout button{margin-top:.6rem}
+.builder{border:1px solid var(--line);background:var(--surface);padding:.75rem .9rem;border-radius:var(--radius-sm);margin-bottom:.9rem;box-shadow:none}
+.builder summary{display:flex;align-items:center;gap:.5rem}
+.builder[open]{padding-bottom:.9rem}
+.builder[open] summary{margin-bottom:.75rem}
+.builder .numeric{grid-template-columns:1fr 1fr}
+.builder label{margin-top:.5rem}
+
+/* ---------- Draft document ---------- */
+.draft{padding:0;overflow:hidden}
+.draft-top{background:linear-gradient(135deg,var(--green-900),var(--green-700));color:#fff;padding:1.3rem 1.55rem}
+.draft-top .kicker{color:var(--green-600)}
+.draft-top .kicker:before{border-color:var(--green-600)}
+.draft-top h2{color:#fff}
+.draft-main{padding:1.2rem 1.55rem 1.4rem}
+.doc-row{border-bottom:1px solid var(--line);padding:.85rem 0}
+.doc-row:last-child{border:0}
+.doc-row h3{color:var(--muted-soft);font-family:var(--sans);font-size:.75rem;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.45rem;font-weight:700}
+.doc-value,.other-content,.issues{overflow-wrap:anywhere}
+.doc-value ul,.issues ul{margin:.25rem 0;padding-left:1.2rem}
+.doc-value li+li,.issues li+li{margin-top:.3rem}
+.scope-table{width:100%;border-collapse:collapse;font-size:.89rem}
+.scope-table th,.scope-table td{padding:.5rem .3rem;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-weight:400}
+.scope-table th{font-size:.73rem;color:var(--muted-soft);text-transform:uppercase;letter-spacing:.03em}
+.scope-table td:nth-child(2),.scope-table td:nth-child(3){text-align:right;font-variant-numeric:tabular-nums}
+.scope-table th:nth-child(n+2){text-align:right}
+.pending{display:inline-flex;align-items:center;gap:.3rem;margin-top:.25rem;color:var(--warning-ink);background:var(--warning-bg);border-radius:99px;padding:.1rem .55rem;font-size:.72rem;font-weight:650}
+.sum{font-size:1.6rem;font-family:var(--serif);color:var(--green-900)}
+.issues{display:flex;gap:.7rem;background:var(--warning-bg);color:var(--warning-ink);border:1px solid var(--warning-line);border-radius:var(--radius-sm);padding:1rem;font-size:.88rem;margin-top:1rem}
+.issues .icon{flex:none;margin-top:.15rem}
+.issues h3{color:var(--warning-ink);text-transform:none;font-size:.95rem;letter-spacing:0;margin-bottom:.3rem}
+
+.approvals{margin:.9rem 0 1.15rem;padding:0;list-style:none;display:grid;gap:.5rem}
+.approvals li{display:flex;justify-content:space-between;align-items:center;gap:.75rem;font-size:.92rem;border:1px solid var(--line);border-radius:var(--radius-sm);padding:.65rem .9rem;background:var(--surface)}
+.approved{display:inline-flex;align-items:center;gap:.4rem;color:var(--green-700);font-weight:650}
+.approved:before{content:"";width:15px;height:15px;flex:none;display:inline-block;background-color:var(--green-600);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></svg>') center/contain no-repeat}
+
+.other-content{margin:.65rem 0 1rem}
+.other-content p{margin:.3rem 0}
+.other-row{border-left:3px solid var(--green-600);background:var(--surface);border-radius:0 7px 7px 0;padding:.6rem .8rem;margin:.65rem 0}
+.other-row strong{color:var(--green-900)}
+.offline{display:flex;align-items:center;gap:.5rem;margin:0 0 .9rem;font-size:.9rem;color:var(--warning-ink);background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:var(--radius-sm);padding:.6rem .85rem}
+.offline:empty{display:none}
+.offline:before{content:"";width:16px;height:16px;flex:none;display:inline-block;background-color:var(--warning-ink);-webkit-mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg>') center/contain no-repeat;mask:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg>') center/contain no-repeat}
+.word{overflow-wrap:anywhere}
+
+/* ---------- Qualification ---------- */
+.qualification{margin:0 0 1.2rem;padding-top:1rem}
+.qualification summary{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
+.qualification summary .title-group{display:flex;align-items:center;gap:.7rem}
+.qualification summary h2{font-size:1.45rem}
+.q-body{margin-top:.8rem}
+.q-fields{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.8rem 0}
+.q-full{grid-column:1/-1}
+.q-actions{margin-top:.65rem}
+.q-file{display:inline-block;margin-top:.4rem}
+.q-info{background:var(--surface);border-left:3px solid var(--green-600);border-radius:0 7px 7px 0;padding:.6rem .9rem;margin:.65rem 0;overflow-wrap:anywhere}
+.q-info dt{font-size:.76rem;color:var(--muted-soft);text-transform:uppercase;letter-spacing:.03em;margin-top:.5rem}
+.q-info dt:first-child{margin-top:0}
+.q-info dd{margin:.15rem 0 .3rem;font-weight:500}
+.q-response{color:var(--warning-ink);background:var(--warning-bg);border:1px solid var(--warning-line);border-radius:var(--radius-sm);padding:.6rem .85rem}
+.q-response:empty{display:none}
+@media(max-width:600px){.q-fields{grid-template-columns:1fr}.qualification summary h2{font-size:1.25rem}}
+
+/* ---------- AI manager ---------- */
+.manager{margin:0 0 1.1rem;padding:0;background:var(--green-100);border:1px solid #C9DABE;border-radius:var(--radius-md);overflow:hidden}
+.manager>summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.85rem;padding:1rem 1.2rem}
+.manager summary h2{font-size:1.4rem;color:var(--ink)}
+.manager-mark{display:grid;place-items:center;width:40px;height:40px;color:#fff;background:var(--green-700);border-radius:10px;flex:none}
+.manager-mark .icon{width:20px;height:20px}
+.manager-heading{display:grid;gap:.2rem;min-width:0}
+.manager-heading small{font-size:.86rem;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
+.manager-toggle{display:flex;align-items:center;gap:.4rem;color:var(--green-700);font-size:.86rem;font-weight:650}
+.manager[open] .when-closed,.manager:not([open]) .when-open{display:none}
+.manager-body{padding:1.15rem 1.2rem 1.3rem;border-top:1px solid #C9DABE;background:var(--paper)}
+.manager-body h3{font-size:.95rem}
+.manager-steps{margin:.5rem 0 1.1rem;padding-left:1.3rem;overflow-wrap:anywhere}
+.manager-history{display:grid;gap:.8rem;list-style:none;padding:0;margin:.5rem 0 .9rem;max-height:23rem;overflow:auto;overscroll-behavior:contain}
+.manager-entry{padding:.75rem .9rem;border-left:3px solid var(--line-strong);border-radius:0 7px 7px 0;background:var(--surface)}
+.manager-entry .meta{font-size:.75rem;color:var(--muted-soft);font-weight:600}
+.manager-entry .outdated{color:var(--warning-ink)}
+.manager-entry p{margin:.35rem 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.manager-entry .reply{font-weight:500}
+.manager-prompts{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.manager-prompts button{min-height:32px;padding:.3rem .7rem;border-radius:20px;font-size:.8rem;box-shadow:none}
+.manager-compose{margin-top:1.1rem;border-top:1px solid var(--line);padding-top:.9rem}
+.manager-mode{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 .25rem;font-size:.87rem}
+.manager-mode input{margin:0;padding:0;width:1.05rem;height:1.05rem}
+.manager-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.65rem}
+@media(max-width:600px){
+  .manager>summary{padding:.85rem;gap:.6rem}
+  .manager-mark{width:34px;height:34px}
+  .manager summary h2{font-size:1.2rem}
+  .manager-toggle{font-size:.78rem}
+  .manager-body{padding:.9rem}
+}
+
+/* ---------- Responsive ---------- */
+@media(max-width:850px){
+  .wrap{width:calc(100% - 36px)}
+  .landing{gap:5%}
+  .how-grid{grid-template-columns:1fr 1fr}
+  .room-grid{grid-template-columns:1fr 1fr;gap:.8rem}
+  .draft-main,.draft-top{padding-inline:1.1rem}
+  .numeric{gap:.35rem}
+  .bar .wrap{height:62px}
+  .stepper{overflow-x:auto}
+}
+@media(max-width:710px){
+  .landing,.room-grid,.invite-grid,.how-grid{grid-template-columns:1fr}
+  .landing{gap:2.2rem;padding:2.4rem 0 2rem}
+  .landing h1{font-size:clamp(2.5rem,10vw,3.6rem)}
+  .room{padding:1.3rem 0}
+  .room-head{align-items:start;flex-direction:column;gap:.3rem}
+  .room-head h1{font-size:2.2rem}
+  .room-grid{gap:1rem}
+  .brand{font-size:1.08rem}
+  .bar .role-tag{font-size:.78rem;padding:.3rem .6rem}
+  .sample-row{font-size:.9rem}
+  .numeric{gap:.5rem}
+  .wrap{width:calc(100% - 28px)}
+  .stepper{flex-direction:column}
+  .stepper li{min-width:0}
+}
+
+/* ---------- Print ---------- */
+@media print{
+  .manager{display:none!important}
+  @page{margin:17mm;size:auto}
+  body{background:#fff;font:11pt/1.4 Georgia,serif;color:#000}
+  .wrap{width:100%}
+  .bar,.foot,.room-head,.stepper,.offline,.qualification,.room-grid>.stack:first-child,.actions,button,.issues,#approve-hint,#approve-note{display:none!important}
+  .room,.room-grid,.stack{display:block;padding:0}
+  .draft,.card{background:#fff;border:0;border-radius:0;padding:0;margin-block:0 1em;box-shadow:none}
+  .draft-top,.draft-main{background:#fff!important;color:#000!important;padding:.3em 0}
+  .draft-top .kicker,.draft-top h2{color:#000!important}
+  .doc-row,.scope-table tr{break-inside:avoid}
+  .panel-header h2{font-size:17pt}
+  .doc-row h3{color:#333}
+}
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a href="/" class="brand"><img class="mark" src="/logo-mark.png" alt="" width="34" height="34">KepilDik.kz</a><span class="role-tag"><i class="dot" aria-hidden="true"></i><span id="top-label">Согласование работ</span></span></div></header>
+<main class="wrap">
+<div id="home" hidden>
+  <section class="landing">
+    <div><div class="kicker">Заказчик и исполнитель</div><h1>Согласуйте условия работ</h1><p class="intro">Рассмотрите квалификацию исполнителя и соберите предмет, объём, критерии приёмки и стоимость в одном документе.</p>
+      <div class="cta"><button id="create" class="primary" type="button">Создать комнату <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></button></div>
+      <p class="muted micro">У каждого участника будет своя ссылка для входа.</p><p id="home-notice" class="message" role="status"></p>
+      <ul class="trust-row">
+        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Работает локально, без сторонних сервисов</li>
+        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Отдельная ссылка для каждой роли</li>
+        <li><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>Готово к показу за 2 минуты</li>
+      </ul>
+    </div>
+    <div class="preview"><article class="sheet"><div class="sheet-heading"><span>Пример условий</span><span class="pill">Черновик</span></div><h2>Карточки товаров для каталога</h2><div class="sample-row"><span>Объём</span><strong>6 карточек</strong></div><div class="sample-row"><span>Ставка</span><strong>10 000 ₸ / шт.</strong></div><div class="sample-row"><span>Приёмка</span><strong>PNG 1200×1200<br>и исходник Figma</strong></div><div class="sample-row sample-total"><span>Сумма</span><strong class="price">60 000 ₸</strong></div></article></div>
+  </section>
+  <section class="how">
+    <h2 class="section-title">Как проходит согласование</h2>
+    <p class="section-sub">От допуска исполнителя до согласованной редакции, готовой для подписания ЭЦП.</p>
+    <div class="how-grid">
+      <article class="how-step"><span class="how-num">1</span><h3>Допуск исполнителя</h3><p>Исполнитель показывает специализацию и пример работы. Заказчик одобряет допуск или просит уточнение.</p></article>
+      <article class="how-step"><span class="how-num">2</span><h3>Условия работ</h3><p>Каждая сторона собирает предмет, объём и критерии приёмки в своей форме — расхождения видны сразу.</p></article>
+      <article class="how-step"><span class="how-num">3</span><h3>Подтверждение</h3><p>Когда спорных пунктов не осталось, обе стороны подтверждают версию и получают документ для печати.</p></article>
+    </div>
+  </section>
+  <section class="invites" id="invites" hidden tabindex="-1"><h2>Приглашения в комнату</h2><p class="muted">Откройте свою комнату и передайте приглашение исполнителю. Для принятия приглашения он входит в отдельный аккаунт.</p><div id="invite-grid" class="invite-grid"></div><p id="copy-notice" role="status" class="message"></p></section>
+</div>
+<section class="room" id="room" hidden>
+  <header class="room-head"><div><div class="kicker">Комната согласования</div><h1>Условия работ</h1><p class="muted" id="room-subtitle">Загружаем предложения сторон…</p></div><span id="room-status" class="pill" hidden></span></header>
+  <ol class="stepper" id="stepper" aria-label="Этапы согласования" hidden></ol>
+  <p id="connection" class="offline" role="status"></p>
+  <details id="manager" class="manager card" hidden>
+    <summary><span class="manager-mark" aria-hidden="true"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg></span></span>
+      <div class="manager-heading"><h2>AI-менеджер договора</h2><small id="manager-summary">Загрузка состояния договора…</small></div>
+      <span aria-hidden="true" class="manager-toggle"><span class="when-closed">Открыть</span><span class="when-open">Свернуть</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></span>
+    </summary>
+    <div class="manager-body">
+      <h3 id="manager-role-guide">Ваш следующий шаг</h3><ol id="manager-steps" class="manager-steps"></ol>
+      <h3>История комнаты</h3><p class="muted micro" id="manager-empty">Здесь появятся вопросы и ответы, общие для обеих сторон.</p>
+      <ol id="manager-history" class="manager-history" aria-label="Вопросы и ответы"></ol>
+      <form id="manager-form" class="manager-compose">
+        <label>Ваш вопрос менеджеру<textarea id="manager-question" rows="2" maxlength="1200" required placeholder="Что ещё нужно согласовать перед стартом работ?"></textarea></label>
+        <div id="manager-prompts" class="manager-prompts" aria-label="Примеры вопросов"></div>
+        <label class="manager-mode" id="manager-ai-option" hidden><input type="checkbox" id="manager-use-ai"> <span id="manager-provider-label">Спросить через API</span></label>
+        <p id="manager-disclosure" class="micro muted">Ответ по правилам комнаты. Вопрос и ответ увидят оба участника.</p>
+        <div class="manager-controls"><button id="manager-send" class="primary" type="submit" disabled>Задать вопрос</button><button id="manager-fallback" type="button" hidden>Ответить по правилам</button><span id="manager-revision" class="muted micro"></span></div>
+        <p id="manager-note" class="message" role="status"></p>
+      </form>
+    </div>
+  </details>
+  <details id="qualification" class="qualification card" hidden open><summary><span class="title-group"><h2>Допуск к заказу</h2><span id="q-status" class="pill"></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
+    <div class="q-body"><p class="muted micro">Заказчик выдаёт допуск для этой комнаты по сведениям и документу исполнителя.</p>
+      <div id="q-read"></div><a class="q-file" id="q-download" hidden></a><p id="q-response" class="q-response word"></p>
+      <form id="q-form" hidden><div class="q-fields">
+        <label>Специальность<input id="q-specialty" required placeholder="Например, графический дизайнер"></label>
+        <label>Название подтверждения<input id="q-title" required placeholder="Например, портфолио оформленных каталогов"></label>
+        <label class="q-full">Номер, ссылка или описание выполненной работы<textarea id="q-evidence" rows="2"></textarea></label>
+        <label class="q-full">Приложить PDF или PNG до 1 МиБ <span class="muted">(по желанию)</span><input type="file" id="q-file" accept=".pdf,.png,application/pdf,image/png"></label>
+      </div><div class="actions"><button type="submit" id="q-submit" class="primary small">Отправить на проверку</button><button type="button" id="q-example" class="small ghost">Заполнить примером</button></div></form>
+      <div id="q-review" hidden><label>Комментарий исполнителю<textarea id="q-comment" placeholder="Что именно нужно уточнить?" rows="2"></textarea></label>
+        <div class="actions q-actions"><button id="q-approve" type="button" class="primary small">Одобрить допуск</button><button id="q-return" type="button" class="small">Запросить уточнение</button></div>
+      </div>
+      <p id="q-note" role="status" class="message"></p>
+    </div>
+  </details>
+  <details class="card qualification" id="wf-panel">
+    <summary><span class="title-group"><h2>Сканер и проект договора</h2></span><span aria-hidden="true">⌄</span></summary>
+    <div class="q-body">
+      <div class="q-fields">
+        <label>Документ до 5 МиБ<input id="wf-file" type="file" accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"></label>
+        <label>Фото с камеры<input id="wf-camera" type="file" accept="image/jpeg,image/png" capture="environment"></label>
+        <label>Язык скана<select id="wf-language"><option value="ru">Русский</option><option value="en">English</option><option value="kk">Қазақша</option></select></label>
+      </div>
+      <div class="actions"><button id="wf-scan" type="button" disabled>Распознать документ</button><button id="wf-insert" type="button">Добавить предложения сторон</button></div>
+      <label>Проверьте текст задания<textarea id="wf-source" rows="5" maxlength="16000" placeholder="Загрузите скан или опишите работу, объём, цену и критерии приёмки."></textarea></label>
+      <p id="wf-provider" class="muted micro"></p>
+      <div class="actions"><button id="wf-generate" type="button" class="primary" disabled>Составить проект через AI</button></div>
+      <p class="message" role="status" id="wf-note"></p>
+      <div id="wf-preview" hidden><h3>Предложенный проект</h3><div id="wf-result"></div>
+        <button id="wf-use" type="button">Перенести в моё предложение</button>
+      </div>
+    </div>
+  </details>
+  <div id="workspace" class="room-grid" hidden>
+    <div class="stack">
+      <section class="card"><div class="panel-header"><h2>Ваше предложение</h2><button type="button" id="load-example" class="ghost small">Пример</button></div>
+        <details class="builder" id="builder"><summary>Собрать из задания</summary>
+          <label>Вид работ<select id="kind"></select></label><label>Название проекта<input id="project" maxlength="120" placeholder="Например, каталог весенней коллекции"></label>
+          <div class="numeric"><label><span id="quantity-label">Количество</span><input id="builder-quantity" type="number" min="1" step="1" value="1"></label><label>Ставка, ₸<input id="builder-rate" type="number" min="0" step="1" placeholder="10000"></label></div>
+          <button type="button" id="build" class="small">Заполнить форму</button><p id="builder-note" role="status" class="message"></p>
+        </details>
+        <form id="offer"><label>Предмет договора<textarea id="subject" rows="2" placeholder="Какой результат должен получить заказчик?"></textarea></label>
+          <div id="items"></div><button id="add-item" class="small" type="button">+ Добавить работу</button>
+          <div class="callout" id="conflict" hidden><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg></span><div><div>В комнате обновились условия. Ваш ввод остался в форме. Сравните его с текущим предложением второй стороны.</div><button id="rebase" class="small" type="button">Продолжить с моими правками</button></div></div>
+          <div class="actions end-actions"><span id="edit-state" class="muted micro"></span><button id="save" class="primary" type="submit">Сохранить предложение</button></div><p id="form-note" class="message" role="status"></p>
+        </form>
+      </section>
+      <section class="card"><div class="panel-header"><h2 id="other-title">Вторая сторона</h2></div><div id="other" class="other-content"></div><button id="copy-other" type="button" class="small" disabled>Перенести в мою форму</button></section>
+    </div>
+    <div class="stack">
+      <article class="card draft"><header class="draft-top"><div class="kicker" id="document-version">Общая версия</div><h2 id="document-title">Проект условий</h2></header>
+        <div class="draft-main"><section class="doc-row"><h3>Предмет договора</h3><div class="doc-value" id="draft-subject"></div></section><section class="doc-row"><h3>Объём работ</h3><div class="doc-value" id="draft-scope"></div></section><section class="doc-row"><h3>Критерии приёмки</h3><div class="doc-value" id="draft-criteria"></div></section><section class="doc-row"><h3>Общая сумма</h3><div class="doc-value sum" id="draft-sum"></div></section>
+        <section class="issues" id="issues" hidden><span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 16.5h.01M10.3 3.9 2.6 18a1.7 1.7 0 0 0 1.5 2.5h15.8a1.7 1.7 0 0 0 1.5-2.5L13.7 3.9a1.7 1.7 0 0 0-3 0Z"/></svg></span><div><h3>Требует согласования</h3><ul id="issue-list"></ul></div></section></div>
+      </article>
+      <section class="card"><div class="panel-header"><h2>Подтверждение</h2></div><ul class="approvals" id="approvals"></ul><div class="actions"><button id="approve" type="button" class="primary">Подтвердить условия</button><button id="print" type="button" hidden>К PDF с QR и ЭЦП</button></div><p id="approve-hint" class="muted micro" style="margin-top:.55rem"></p><p id="approve-note" class="message" role="status"></p></section>
+    </div>
+  </div>
+</section>
+<section id="workflow-documents" class="wrap" hidden></section>
+</main>
+<footer class="foot"><div class="wrap">KepilDik.kz · Рабочая спецификация для двух сторон</div></footer>
+<script src="/brief-builder.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const titleByRole = {customer:"Заказчик", contractor:"Исполнитель"};
+const otherRole = role => role === "customer" ? "contractor" : "customer";
+const money = value => new Intl.NumberFormat("ru-RU").format(value) + " ₸";
+function el(tag, text, css) {
+  const node = document.createElement(tag);
+  if (text != null) node.textContent = text;
+  if (css) node.className = css;
+  return node;
+}
+function note(id, message, error = false) {
+  $(id).textContent = message;
+  $(id).classList.toggle("error", error);
+}
+async function api(url, method = "GET", body) {
+  let response;
+  try { response = await fetch(url, {method, redirect:"error", cache:"no-store", headers:body ? {"Content-Type":"application/json"} : {}, body:body ? JSON.stringify(body) : undefined}); }
+  catch { throw new Error("Не удалось связаться с сервисом. Проверьте соединение и повторите попытку."); }
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || "Сервис не смог выполнить запрос.");
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+function inviteCard(role, path) {
+  const card = el("article", null, "card");
+  const heading = el("h3", titleByRole[role]);
+  const link = new URL(path, location.origin);
+  if (link.origin !== location.origin || !link.pathname.startsWith("/room/")) throw new Error("Получена некорректная ссылка приглашения.");
+  const input = el("input", null, "invite-url");
+  input.value = link.href; input.readOnly = true; input.setAttribute("aria-label", "Ссылка для роли «" + titleByRole[role] + "»");
+  const actions = el("div", null, "actions");
+  const open = el("a", "Открыть →", "btn primary small");
+  open.href = path; open.target = "_blank"; open.rel = "noopener noreferrer";
+  const copy = el("button", "Скопировать", "small");
+  copy.type = "button";
+  copy.onclick = async () => {
+    try {
+      if (!navigator.clipboard) throw new Error();
+      await navigator.clipboard.writeText(link.href);
+      note("copy-notice", "Ссылка для роли «" + titleByRole[role] + "» скопирована.");
+    } catch { input.focus(); input.select(); note("copy-notice", "Ссылка выделена. Скопируйте её через меню браузера или Ctrl+C."); }
+  };
+  actions.append(open, copy); card.append(heading, input, actions); return card;
+}
+$("create").onclick = async () => {
+  $("create").disabled = true;
+  note("home-notice", "Создаём комнату…");
+  try {
+    const room = await api("/api/rooms", "POST", {});
+    $("invite-grid").replaceChildren(inviteCard("customer", room.customer_url), inviteCard("contractor", room.contractor_url));
+    $("invites").hidden = false;
+    $("create").textContent = "Комната создана";
+    note("home-notice", "Обе ссылки готовы.");
+    $("invites").focus();
+  } catch (error) { $("create").disabled = false; note("home-notice", error.message, true); }
+};
+const isRoom = location.pathname.startsWith("/room/");
+const apiPath = "/api" + location.pathname.replace(/\/$/, "");
+let state = null, baseVersion = null, dirty = false, blocked = false, busy = false, pendingRead = 0;
+let qualificationDirty = false, qualificationBase = null;
+const emptyForm = () => ({subject:"", currency:"KZT", items:[]});
+const blankItem = () => ({name:"", quantity:null, unit:"", rate:null, acceptance:""});
+function makeField(title, key, value, type = "text") {
+  const label = el("label", title);
+  const input = el(type === "textarea" ? "textarea" : "input");
+  if (type === "number") {
+    input.type = "number"; input.min = key === "quantity" ? "1" : "0"; input.step = "1";
+  } else if (type === "textarea") input.rows = 2;
+  input.dataset.key = key; input.value = value ?? ""; label.append(input); return label;
+}
+function fieldset(item) {
+  const block = el("fieldset", null, "item");
+  const header = el("div", null, "item-head"); const heading = el("h3", "Работа");
+  const remove = el("button", "Убрать", "ghost small"); remove.type = "button";
+  remove.onclick = () => { block.remove(); numberItems(); flagDirty(); };
+  header.append(heading, remove);
+  const numeric = el("div", null, "numeric");
+  numeric.append(makeField("Количество", "quantity", item.quantity, "number"), makeField("Единица", "unit", item.unit), makeField("Ставка, ₸", "rate", item.rate, "number"));
+  block.append(header, makeField("Название работы", "name", item.name), numeric, makeField("Критерий приёмки", "acceptance", item.acceptance, "textarea"));
+  return block;
+}
+function numberItems() {
+  [...$("items").children].forEach((item, index) => { item.querySelector("h3").textContent = "Работа " + (index + 1); });
+}
+function writeForm(form) {
+  $("subject").value = form.subject || "";
+  const items = form.items?.length ? form.items : [blankItem()];
+  $("items").replaceChildren(...items.map(fieldset)); numberItems();
+}
+function readForm() {
+  return {subject:$("subject").value.trim(), currency:"KZT", items:[...$("items").children].map(block => {
+    const result = {};
+    for (const field of block.querySelectorAll("[data-key]")) result[field.dataset.key] = field.type === "number" ? (field.value === "" ? null : Number(field.value)) : field.value.trim();
+    return result;
+  }).filter(item => Object.values(item).some(value => value !== "" && value !== null))};
+}
+function flagDirty() { dirty = true; note("form-note", ""); note("approve-note", ""); controls(); }
+function controls() {
+  if (!state) return;
+  const approved = Boolean(state.approvals[state.role]);
+  const issues = state.draft?.issues?.length || 0;
+  $("save").disabled = busy || !dirty || blocked;
+  const qualified = state.qualification?.status === "approved";
+  $("approve").disabled = busy || dirty || approved || issues > 0 || !qualified;
+  $("print").hidden = state.status !== "agreed";
+  $("approve-hint").textContent = dirty ? "Сначала сохраните своё предложение." : approved ? "Ваше подтверждение сохранено для этой версии." : !qualified ? "Заказчик должен одобрить допуск исполнителя." : issues ? "Подтверждение станет доступно, когда обе стороны согласуют все пункты." : "После изменения условий обе стороны подтверждают новую версию.";
+  $("edit-state").textContent = dirty ? "Есть несохранённые изменения" : "Сохранённая версия";
+  $("conflict").hidden = !blocked;
+  $("offer").inert = busy;
+  $("load-example").disabled = busy;
+  $("builder").inert = busy;
+  $("q-form").inert = busy; $("q-review").inert = busy;
+  $("copy-other").disabled = busy || !hasContent(state[otherRole(state.role)]);
+}
+function hasContent(form) { return !!(form && (form.subject || form.items?.length)); }
+$("offer").addEventListener("input", flagDirty);
+$("add-item").onclick = () => { const block = fieldset(blankItem()); $("items").append(block); numberItems(); flagDirty(); block.querySelector("input").focus(); };
+$("rebase").onclick = () => { baseVersion = state.version; blocked = false; controls(); note("form-note", "Проверьте поля и сохраните предложение."); };
+$("load-example").onclick = () => {
+  writeForm({subject:"Подготовка карточек товаров для каталога",currency:"KZT",items:[{name:"Карточка товара",quantity:6,unit:"шт.",rate:state.role === "customer" ? 8000 : 10000,acceptance:"На каждую карточку переданы PNG 1200×1200 и исходник Figma"}]});
+  flagDirty(); note("form-note", "Учебный пример в форме. Сохраните его, чтобы показать второй стороне.");
+};
+$("copy-other").onclick = () => { writeForm(state[otherRole(state.role)]); baseVersion = state.version; blocked = false; flagDirty(); note("form-note", "Предложение перенесено. Проверьте поля и сохраните."); $("subject").focus(); };
+function setupBuilder() {
+  const builder = window.BriefBuilder;
+  if (!builder?.templates?.length) { $("builder").hidden = true; return; }
+  for (const item of builder.templates) {
+    const option = el("option", item.label); option.value = item.id; $("kind").append(option);
+  }
+  const update = () => {
+    const template = builder.templates.find(item => item.id === $("kind").value);
+    $("quantity-label").textContent = template.quantityLabel || "Количество";
+  };
+  $("kind").onchange = update; update();
+  $("build").onclick = () => {
+    try {
+      if (!$("builder-rate").value || !$("builder-quantity").value) throw new Error("Укажите количество и ставку.");
+      const form = builder.build({template:$("kind").value, project:$("project").value.trim(), quantity:Number($("builder-quantity").value), rate:Number($("builder-rate").value)});
+      writeForm(form); flagDirty(); note("builder-note", "Поля заполнены. Проверьте и сохраните предложение."); $("subject").focus();
+    } catch (error) { note("builder-note", error.message, true); }
+  };
+}
+function drawOther(form) {
+  const root = $("other"); root.replaceChildren();
+  if (!hasContent(form)) { root.append(el("p", "Пока нет предложения.", "muted")); return; }
+  root.append(el("p", form.subject || "Предмет ещё не указан"));
+  for (const item of form.items) {
+    const row = el("div", null, "other-row");
+    row.append(el("strong", item.name || "Без названия"), el("p", (item.quantity ?? "—") + " " + (item.unit || "") + " × " + (item.rate == null ? "—" : money(item.rate)), "micro"), el("p", item.acceptance || "Критерий ещё не указан", "micro muted"));
+    root.append(row);
+  }
+}
+function drawScope(scope) {
+  const root = $("draft-scope"); root.replaceChildren();
+  if (!scope.length) { root.textContent = "Ожидаются предложения сторон"; return; }
+  const table = el("table", null, "scope-table");
+  const head = table.createTHead().insertRow();
+  for (const title of ["Работа", "Объём", "Ставка"]) head.append(el("th", title));
+  const body = table.createTBody();
+  for (const item of scope) {
+    const row = body.insertRow(), name = el("td", item.name || "Без названия");
+    if (item.status === "disputed") name.append(el("span", "Уточнить", "pending"));
+    row.append(name, el("td", item.quantity == null ? "—" : item.quantity + " " + (item.unit || "")), el("td", item.rate == null ? "—" : money(item.rate)));
+  }
+  root.append(table);
+}
+const qualificationNames = {empty:"Нет заявки", submitted:"На проверке", approved:"Допуск одобрен", changes_requested:"Нужно уточнение"};
+function drawQualification(data, previously) {
+  const q = data.qualification; if (!q) return;
+  $("qualification").hidden = false;
+  $("q-status").textContent = qualificationNames[q.status] || q.status;
+  if (q.status === "approved" && previously?.status !== "approved") $("qualification").open = false;
+  if (previously?.status === "approved" && q.status !== "approved") $("qualification").open = true;
+  const contractor = data.role === "contractor";
+  $("q-form").hidden = !contractor;
+  $("q-review").hidden = contractor || q.status !== "submitted";
+  const snapshot = $("q-read"); snapshot.replaceChildren();
+  if (q.status !== "empty") {
+    const dl = el("dl", null, "q-info");
+    for (const [label, value] of [["Специальность", q.specialty], [q.evidence_title || "Подтверждение", q.evidence]]) dl.append(el("dt", label), el("dd", value || "—"));
+    snapshot.append(dl);
+  } else if (!contractor) snapshot.append(el("p", "Ожидается заявка исполнителя.", "q-info"));
+  if (!qualificationDirty) {
+    qualificationBase = data.version;
+    $("q-specialty").value = q.specialty || ""; $("q-title").value = q.evidence_title || ""; $("q-evidence").value = q.evidence || "";
+  }
+  $("q-response").textContent = q.comment ? "Комментарий заказчика — " + q.comment : "";
+  $("q-download").hidden = !q.attachment;
+  if (q.attachment) {
+    $("q-download").href = apiPath + "/evidence"; $("q-download").download = q.attachment.name;
+    $("q-download").textContent = "Скачать документ · " + q.attachment.name;
+  }
+}
+function attachmentData(file) {
+  if (file.size > 1048576 || file.size === 0) throw new Error("Выберите непустой файл размером до 1 МиБ.");
+  const mime = /\.png$/i.test(file.name) ? "image/png" : /\.pdf$/i.test(file.name) ? "application/pdf" : "";
+  if (!mime) throw new Error("Поддерживаются файлы PDF и PNG.");
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader(); reader.onerror = () => reject(new Error("Не удалось прочитать файл."));
+    reader.onload = () => resolve({name:file.name, content_type:mime, data:reader.result.split(",")[1]});
+    reader.readAsDataURL(file);
+  });
+}
+async function qualificationAction(decision) {
+  if (!state || busy) return;
+  const comment = $("q-comment").value.trim();
+  if (decision === "changes_requested" && !comment) { note("q-note", "Напишите, какие сведения нужно уточнить.", true); $("q-comment").focus(); return; }
+  if (qualificationBase !== state.version) {
+    qualificationBase = state.version;
+    note("q-note", "Комната обновилась. Сверьте сведения с текущей заявкой и нажмите кнопку ещё раз.", true); return;
+  }
+  busy = true; ++pendingRead; controls(); note("q-note", "");
+  try {
+    let data;
+    if (decision) data = await api(apiPath + "/qualification/review", "POST", {version:qualificationBase,decision,comment});
+    else {
+      const body = {version:qualificationBase,specialty:$("q-specialty").value.trim(),evidence_title:$("q-title").value.trim(),evidence:$("q-evidence").value.trim()};
+      if ($("q-file").files[0]) body.attachment = await attachmentData($("q-file").files[0]);
+      data = await api(apiPath + "/qualification", "PUT", body);
+    }
+    qualificationDirty = false; $("q-file").value = ""; $("q-comment").value = "";
+    drawState(data); note("q-note", decision ? "Решение сохранено." : "Сведения переданы заказчику.");
+  } catch (error) {
+    note("q-note", error.message, true);
+    if (error.status === 409) qualificationBase = null;
+  } finally { busy = false; controls(); if (qualificationBase === null) await refresh(); }
+}
+function editQualification() { qualificationDirty = true; note("q-note", ""); }
+$("q-form").oninput = editQualification;
+$("q-comment").oninput = editQualification;
+$("q-example").onclick = () => {
+  $("q-specialty").value = "Дизайн карточек товаров"; $("q-title").value = "Пример работы для учебного каталога";
+  $("q-evidence").value = "Подготовлены шесть карточек одного формата, переданы изображения PNG и исходники Figma."; editQualification();
+};
+$("q-form").onsubmit = event => { event.preventDefault(); qualificationAction(null); };
+$("q-approve").onclick = () => qualificationAction("approved");
+$("q-return").onclick = () => qualificationAction("changes_requested");
+function drawState(data, resetForm = false) {
+  const prev = state; state = data;
+  const updated = !prev || prev.version !== data.version;
+  const other = otherRole(data.role), working = data.draft;
+  if (resetForm || !dirty && updated) {
+    writeForm(data[data.role] || emptyForm()); baseVersion = data.version; blocked = false; dirty = false;
+  } else if (dirty && baseVersion !== data.version) blocked = true;
+  $("workspace").hidden = false; $("room-status").hidden = false;
+  $("top-label").textContent = "Вы — " + titleByRole[data.role].toLowerCase();
+  $("room-subtitle").textContent = "Вы вошли как " + titleByRole[data.role].toLowerCase() + ".";
+  $("room-status").textContent = data.status === "agreed" ? "Согласовано обеими сторонами" : "Идёт согласование";
+  $("other-title").textContent = "Предложение " + (other === "customer" ? "заказчика" : "исполнителя");
+  $("document-version").textContent = "Общая версия " + data.version;
+  $("document-title").textContent = data.status === "agreed" ? "Согласованные условия" : "Проект условий";
+  drawQualification(data, prev?.qualification);
+  drawOther(data[other]);
+  $("draft-subject").textContent = working.subject || "Предмет предстоит согласовать";
+  drawScope(working.scope || []);
+  const criteria = $("draft-criteria"); criteria.replaceChildren();
+  if (working.criteria?.length) { const list = el("ul"); list.append(...working.criteria.map(value => el("li", value))); criteria.append(list); }
+  else criteria.textContent = "Критерии предстоит согласовать";
+  $("draft-sum").textContent = working.amount == null ? "Сумма уточняется" : money(working.amount);
+  $("issues").hidden = !working.issues?.length;
+  $("issue-list").replaceChildren(...(working.issues || []).map(value => el("li", value)));
+  const approvals = $("approvals"); approvals.replaceChildren();
+  for (const role of ["customer","contractor"]) {
+    const row = el("li"); row.append(el("span", titleByRole[role]), el("span", data.approvals[role] ? "Подтверждено" : "Ожидается", data.approvals[role] ? "approved" : "muted")); approvals.append(row);
+  }
+  controls();
+  document.dispatchEvent(new Event("room-state-changed"));
+}
+async function refresh() {
+  if (busy) return;
+  const request = ++pendingRead;
+  try {
+    const data = await api(apiPath);
+    if (request !== pendingRead || busy) return;
+    $("connection").textContent = "";
+    if (!state || data.version !== state.version || JSON.stringify(data.approvals) !== JSON.stringify(state.approvals)) drawState(data);
+  } catch (error) {
+    if (request === pendingRead) $("connection").textContent = error.message;
+  }
+}
+async function submit(action) {
+  if (busy || !state) return;
+  busy = true; ++pendingRead; controls();
+  const save = action === "save", notice = save ? "form-note" : "approve-note";
+  note(notice, "");
+  let reload = false;
+  try {
+    const data = save ? await api(apiPath, "PUT", {version:baseVersion, form:readForm()}) : await api(apiPath + "/approve", "POST", {version:state.version});
+    drawState(data, save);
+    note(notice, save ? "Предложение сохранено." : "Подтверждение записано.");
+  } catch (error) { note(notice, error.message, true); reload = error.status === 409; }
+  finally { busy = false; controls(); if (reload) await refresh(); }
+}
+$("offer").onsubmit = event => { event.preventDefault(); if (!$("save").disabled) submit("save"); };
+$("approve").onclick = () => { if (!$("approve").disabled) submit("approve"); };
+$("print").onclick = () => {
+  if (state?.status !== "agreed") return;
+  const panel = $("workflow-documents");
+  panel.scrollIntoView({block:"center"});
+  panel.querySelector("button, a")?.focus({preventScroll:true});
+};
+if (isRoom) {
+  $("room").hidden = false; setupBuilder(); refresh();
+  setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 2200);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
+} else $("home").hidden = false;
+</script>
+<script>
+"use strict";
+(() => {
+  if (!isRoom) return;
+  const stepper = $("stepper");
+  const labels = ["Допуск исполнителя", "Условия и согласование", "Подтверждено"];
+  function stage(data) {
+    if (!data.qualification || data.qualification.status !== "approved") return 0;
+    if (data.status !== "agreed") return 1;
+    return 2;
+  }
+  function checkIcon() {
+    const span = el("span", null, "icon");
+    span.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+    return span;
+  }
+  function render(data) {
+    const current = stage(data);
+    stepper.replaceChildren(...labels.map((label, index) => {
+      const li = el("li");
+      li.className = index < current ? "is-done" : index === current ? "is-current" : "";
+      const num = el("span", null, "step-num");
+      if (index < current) num.append(checkIcon()); else num.textContent = String(index + 1);
+      li.append(num, el("span", label, "step-label"));
+      return li;
+    }));
+    stepper.hidden = false;
+  }
+  document.addEventListener("room-state-changed", () => { if (state) render(state); });
+})();
+</script>
+<script src="/manager.js"></script>
+<script src="/workflow.js"></script>
+<script src="/document.js"></script>
+<script src="/auth.js" defer></script>
+</body>
+</html>

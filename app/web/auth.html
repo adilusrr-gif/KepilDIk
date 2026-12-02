@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Вход — KepilDik.kz</title>
+<link rel="icon" href="/logo-mark.png" type="image/png">
+<link rel="stylesheet" href="/auth.css"><script src="/auth.js" defer></script></head>
+<body>
+<section class="welcome" id="welcome" aria-label="Знакомство с KepilDik.kz">
+  <header class="welcome-header"><a class="brand" href="/"><img src="/logo-mark.png" alt="">KepilDik.kz</a><button class="skip" id="intro-skip" type="button">Перейти ко входу ↗</button></header>
+  <div class="welcome-layout">
+    <div class="welcome-copy"><span class="eyebrow">МЕНЬШЕ НЕЯСНОСТИ. БОЛЬШЕ СОГЛАСИЯ.</span><h1>Договоритесь.<br>До начала<br><em>работы.</em></h1><p>От первого знакомства до общей редакции условий — пройдите важные шаги вместе.</p><span class="welcome-note">Для заказчика и исполнителя</span></div>
+    <article class="intro-card" id="intro-card" aria-roledescription="карусель" aria-label="Возможности продукта">
+      <nav class="intro-progress" id="intro-progress" aria-label="Шаги знакомства"></nav>
+      <div class="intro-meta"><span id="intro-category"></span><span id="intro-count"></span></div>
+      <h2 id="intro-title"></h2>
+      <div class="intro-art" aria-hidden="true"><svg viewBox="0 0 240 180" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M65 27 164 19 181 147 82 156Z" fill="#fffdf5"/><path d="m88 54 50-4m-47 23 63-5m-60 24 31-3"/><circle cx="163" cy="117" r="33" fill="var(--card-color)"/><path id="intro-symbol" d="m147 117 11 11 22-24"/><path d="m39 65-15-6m24-11-6-15m148 9 13-11m-7 28 18-2M49 133l-13 10"/></svg></div>
+      <p id="intro-description"></p><div class="intro-risk"><span>КАКОЙ РИСК СНИЖАЕМ</span><p id="intro-risk"></p></div>
+      <div class="intro-controls"><button id="intro-prev" type="button" aria-label="Предыдущая карточка">←</button><button id="intro-pause" type="button">Пауза</button><button id="intro-speak" type="button" aria-pressed="false">Озвучить</button><button id="intro-next" type="button" aria-label="Следующая карточка">→</button></div>
+      <p id="intro-audio-status" class="audio-status" role="status" aria-live="polite"></p>
+      <button class="intro-start" id="intro-start" type="button">Начать согласование ↗</button>
+      <small>Решения и подтверждения остаются за участниками.</small>
+    </article>
+  </div><footer class="welcome-footer">Ясные условия — общее дело.<span>01 / Знакомство</span></footer>
+</section>
+<main class="gate" id="auth-gate" hidden>
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="auth-arc"></div>
+    <video id="auth-video" data-optional-background muted loop playsinline preload="none" tabindex="-1"></video>
+  </div>
+  <div class="auth-card">
+  <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть и вернуться"><span aria-hidden="true">×</span></button>
+  <section id="credentials">
+    <div class="auth-modes" role="group" aria-label="Действие с аккаунтом">
+      <button id="mode-register" type="button" aria-pressed="false">Регистрация</button>
+      <button id="mode-login" type="button" aria-pressed="true">Вход</button>
+    </div>
+    <h1 id="auth-title">Войти в аккаунт</h1>
+    <form id="auth-form">
+      <label for="auth-login">Логин</label>
+      <input id="auth-login" name="login" placeholder="Ваш логин" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="64" required>
+      <label for="auth-password">Пароль</label>
+      <div class="auth-secret"><input id="auth-password" name="password" type="password" placeholder="Введите пароль" autocomplete="current-password" maxlength="256" required>
+        <button class="show-secret" id="show-secret" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5 10 6.5 10 6.5-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.9"/><path class="eye-slash" d="m3 3 18 18"/></svg></button>
+      </div>
+      <small id="password-tip" hidden>От 12 символов. Используйте разные буквы, цифры или знаки.</small>
+      <div id="confirm-field" hidden><label for="auth-confirm">Повторите пароль</label>
+        <input id="auth-confirm" name="confirm" type="password" placeholder="Введите пароль ещё раз" autocomplete="new-password" maxlength="256" disabled></div>
+      <button class="auth-primary" type="submit" id="submit">Войти</button>
+    </form>
+  </section>
+  <section id="invitation" hidden>
+    <h1>Приглашение в заказ</h1>
+    <p id="invite-description"></p>
+    <button class="auth-primary" id="accept" type="button" hidden>Принять приглашение</button>
+    <button class="auth-secondary" id="switch-user" type="button">Сменить аккаунт</button>
+  </section>
+  <p id="auth-error" role="alert"></p>
+  <div class="auth-wordmark" aria-label="KepilDik.kz">KepilDik<span>.kz</span></div>
+  </div>
+  <button id="auth-motion" class="auth-motion" type="button" hidden>Приостановить фон</button>
+</main></body></html>
