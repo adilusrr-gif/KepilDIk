@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer"><title>Вход — KepilDik.kz</title>
+<link rel="icon" href="/logo-mark.png" type="image/png">
+<link rel="stylesheet" href="/contracts.css">
+<link rel="stylesheet" href="/auth.css"><script src="/auth.js" defer></script></head>
+<body>
+<section class="welcome" id="welcome" aria-label="Знакомство с KepilDik.kz">
+  <header class="welcome-header">
+    <a class="brand" href="/welcome" aria-label="KepilDik.kz — на стартовую страницу"><img src="/logo-mark.png" alt="">KepilDik.kz</a>
+    <button class="skip" id="intro-skip" type="button">Войти ↗</button>
+  </header>
+  <div class="welcome-layout">
+    <div class="welcome-copy">
+      <p class="welcome-audience">Для заказчика и исполнителя</p>
+      <h1>Договоритесь.<br><em>До начала работы.</em></h1>
+      <p class="welcome-lead">Проверьте опыт исполнителя и согласуйте объём, цену и критерии приёмки в одном документе.</p>
+      <button class="intro-start" id="intro-start" type="button">Начать согласование ↗</button>
+    </div>
+    <figure class="welcome-photo">
+      <img id="intro-photo" width="1080" height="720" alt="" decoding="async">
+      <figcaption><span id="intro-count"></span><span id="intro-category"></span></figcaption>
+    </figure>
+  </div>
+  <section class="intro-card" id="intro-card" aria-roledescription="карусель" aria-label="Этапы согласования">
+    <div class="intro-toolbar">
+      <h2>Как работает платформа</h2>
+      <div class="intro-controls">
+        <button id="intro-speak" type="button" aria-pressed="false">Озвучить</button>
+        <button id="intro-pause" type="button">Пауза</button>
+        <button id="intro-prev" type="button" aria-label="Предыдущая карточка">←</button>
+        <button id="intro-next" type="button" aria-label="Следующая карточка">→</button>
+      </div>
+    </div>
+    <nav class="intro-progress" id="intro-progress" aria-label="Шаги знакомства"></nav>
+    <div class="intro-detail">
+      <div><h3 id="intro-title"></h3><p id="intro-description"></p></div>
+      <aside class="intro-risk"><h3>Какой риск снижаем</h3><p id="intro-risk"></p></aside>
+    </div>
+      <p id="intro-audio-status" class="audio-status" role="status" aria-live="polite"></p>
+  </section>
+</section>
+<main class="gate" id="auth-gate" hidden>
+  <div class="auth-backdrop" aria-hidden="true">
+    <div class="auth-arc"></div>
+    <video id="auth-video" data-optional-background muted loop playsinline preload="none" tabindex="-1"></video>
+  </div>
+  <div class="auth-card">
+  <button class="auth-close" id="auth-close" type="button" aria-label="Закрыть и вернуться"><span aria-hidden="true">×</span></button>
+  <section id="credentials">
+    <div class="auth-modes" role="group" aria-label="Действие с аккаунтом">
+      <button id="mode-register" type="button" aria-pressed="false">Регистрация</button>
+      <button id="mode-login" type="button" aria-pressed="true">Вход</button>
+    </div>
+    <h1 id="auth-title">Войти в аккаунт</h1>
+    <form id="auth-form">
+      <label for="auth-login">Логин</label>
+      <input id="auth-login" name="login" placeholder="Ваш логин" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="64" required>
+      <label for="auth-password">Пароль</label>
+      <div class="auth-secret"><input id="auth-password" name="password" type="password" placeholder="Введите пароль" autocomplete="current-password" maxlength="256" required>
+        <button class="show-secret" id="show-secret" type="button" aria-label="Показать пароль" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 12s3.6-6.5 10-6.5 10 6.5 10 6.5-3.6 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.9"/><path class="eye-slash" d="m3 3 18 18"/></svg></button>
+      </div>
+      <small id="password-tip" hidden>От 12 символов. Используйте разные буквы, цифры или знаки.</small>
+      <div id="confirm-field" hidden><label for="auth-confirm">Повторите пароль</label>
+        <input id="auth-confirm" name="confirm" type="password" placeholder="Введите пароль ещё раз" autocomplete="new-password" maxlength="256" disabled></div>
+      <div class="auth-consent">
+        <input id="auth-terms" name="accepted_terms_version" type="checkbox" value="__TERMS_VERSION__" required aria-labelledby="terms-prefix terms-link">
+        <span><label id="terms-prefix" for="auth-terms">Я принимаю</label> <a id="terms-link" href="/terms/__TERMS_VERSION__" target="_blank" rel="noopener noreferrer">условия платформы</a></span>
+      </div>
+      <button class="auth-primary" type="submit" id="submit">Войти</button>
+    </form>
+  </section>
+  <section id="invitation" hidden>
+    <h1>Приглашение в заказ</h1>
+    <p id="invite-description"></p>
+    <button class="auth-primary" id="accept" type="button" hidden>Принять приглашение</button>
+    <button class="auth-secondary" id="switch-user" type="button">Сменить аккаунт</button>
+  </section>
+  <p id="auth-error" role="alert"></p>
+  <a class="auth-wordmark" href="/welcome" aria-label="KepilDik.kz — на стартовую страницу"><img src="/logo-mark.png" width="32" height="32" alt="">KepilDik<span>.kz</span></a>
+  </div>
+  <button id="auth-motion" class="auth-motion" type="button" hidden>Приостановить фон</button>
+</main></body></html>

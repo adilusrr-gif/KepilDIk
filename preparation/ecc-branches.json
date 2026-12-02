@@ -1,0 +1,1076 @@
+{
+  "checked_at_utc": "2026-12-02T06:32:38.707509+00:00",
+  "repository": "https://github.com/affaan-m/ECC.git",
+  "main_sha": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+  "method": "All remote branch tips, ahead/behind counts, tip commit, and skill path diffs from merge base; not a line-by-line audit of every commit.",
+  "branches": [
+    {
+      "branch": "origin",
+      "sha": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "behind_main": 0,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T20:13:45-05:00 Merge pull request #4052 from affaan-m/repair/combined-postmerge-20261119",
+      "skill_changes": []
+    },
+    {
+      "branch": "affaan/integrate-reviewed-backlog-20260928",
+      "sha": "b87d8875825d052aff7aea6b69c0d92650dc62a4",
+      "behind_main": 2222,
+      "ahead_main": 0,
+      "last_commit": "2026-09-28T02:29:02-04:00 Merge commit '615b7f107a21b67532944f3f321c61dd282060c3' into affaan/integrate-reviewed-backlog-20260928",
+      "skill_changes": []
+    },
+    {
+      "branch": "affaan/integrate-reviewed-followups-20260928",
+      "sha": "759d841b24b7d30809e7ce872b553cacdf7ed934",
+      "behind_main": 2136,
+      "ahead_main": 0,
+      "last_commit": "2026-09-29T18:25:59-04:00 merge: preserve PR #3243 rollback redraw regression",
+      "skill_changes": []
+    },
+    {
+      "branch": "agent/fix-trade-planner-lint-20260807",
+      "sha": "51139eb96635cadfd68759a1e39bfc77f0f61c06",
+      "behind_main": 2809,
+      "ahead_main": 1,
+      "last_commit": "2026-08-07T15:59:17-04:00 fix lint for trade planner metadata assertion",
+      "skill_changes": []
+    },
+    {
+      "branch": "agent/trade-planner-lint-fix-20260807",
+      "sha": "c988cc2967eac733408235d3489015052efb1d33",
+      "behind_main": 2809,
+      "ahead_main": 2,
+      "last_commit": "2026-08-07T15:58:13-04:00 test: satisfy basket regex lint",
+      "skill_changes": []
+    },
+    {
+      "branch": "chore/condense-cleanup-20260902",
+      "sha": "abfc86935b53cf4ae9757869cd27f06ef768df13",
+      "behind_main": 2559,
+      "ahead_main": 2,
+      "last_commit": "2026-09-02T07:36:55-04:00 docs(readme): linear pass, one install flow, release notes moved to the changelog",
+      "skill_changes": [
+        "M\tskills/benchmark-methodology/SKILL.md",
+        "M\tskills/frontend-a11y/SKILL.md",
+        "D\tskills/motion-ui/SKILL.md",
+        "M\tskills/plan-canvas/SKILL.md",
+        "M\tskills/taste/SKILL.md",
+        "M\tskills/tdd-workflow/SKILL.md"
+      ]
+    },
+    {
+      "branch": "chore/ecc-031-release-2.2.1-prep",
+      "sha": "aa1a5ba6540ae9ff4eaf649f45063dedeba92ef0",
+      "behind_main": 2560,
+      "ahead_main": 1,
+      "last_commit": "2026-08-31T18:12:08-04:00 chore(release): prepare signed 2.2.1 patch",
+      "skill_changes": [
+        "M\tskills/github-ops/SKILL.md",
+        "A\tskills/github-ops/references/ecc-release-checklist.md"
+      ]
+    },
+    {
+      "branch": "chore/ecc-name-pi-core-2.2.3",
+      "sha": "4ebe1aa2bf68a7cd12b3f2e71cf6d4014db87647",
+      "behind_main": 2134,
+      "ahead_main": 1,
+      "last_commit": "2026-10-01T15:51:15-04:00 chore(release): 2.2.3, ECC-only naming in pi/core and a longer npm publish wait",
+      "skill_changes": [
+        "M\tskills/blueprint/SKILL.md"
+      ]
+    },
+    {
+      "branch": "chore/ecc-name-retire",
+      "sha": "cd3fed354f20c2e64ef7bdf48097a853da31a8a9",
+      "behind_main": 2133,
+      "ahead_main": 2,
+      "last_commit": "2026-10-01T18:50:17-04:00 fix(ecc-tools): drop managed paths to the removed Claude repo skill",
+      "skill_changes": [
+        "R096\t.agents/skills/everything-claude-code/SKILL.md\t.agents/skills/ecc-conventions/SKILL.md",
+        "A\t.agents/skills/ecc-conventions/agents/openai.yaml",
+        "D\t.agents/skills/everything-claude-code/agents/openai.yaml",
+        "M\tskills/carrier-relationship-management/SKILL.md",
+        "M\tskills/configure-ecc/SKILL.md",
+        "M\tskills/customs-trade-compliance/SKILL.md",
+        "M\tskills/ecc-guide/SKILL.md",
+        "M\tskills/ecc-tools-cost-audit/SKILL.md",
+        "M\tskills/energy-procurement/SKILL.md",
+        "M\tskills/inventory-demand-planning/SKILL.md",
+        "M\tskills/logistics-exception-management/SKILL.md",
+        "M\tskills/production-scheduling/SKILL.md",
+        "M\tskills/quality-nonconformance/SKILL.md",
+        "M\tskills/returns-reverse-logistics/SKILL.md",
+        "M\tskills/skill-scout/SKILL.md"
+      ]
+    },
+    {
+      "branch": "chore/sponsors-current",
+      "sha": "5547f180357d6eace944fc26716b1f52ea8a17d8",
+      "behind_main": 2132,
+      "ahead_main": 1,
+      "last_commit": "2026-10-01T18:52:08-04:00 docs(ja-JP): match current sponsors (CodeRabbit, Greptile, Moonshot AI, Itô, SerpApi)",
+      "skill_changes": []
+    },
+    {
+      "branch": "ci/windows-installer-diagnostic-20260912",
+      "sha": "a92d5fa64aef90d3d142e31d84d69069c9e3c85f",
+      "behind_main": 2484,
+      "ahead_main": 2,
+      "last_commit": "2026-09-11T23:00:10-04:00 ci: diagnose bounded Windows installer timeouts",
+      "skill_changes": [
+        "M\tskills/eval-harness/SKILL.md"
+      ]
+    },
+    {
+      "branch": "codex/claude-agent-tools-scalar",
+      "sha": "baf1a560fd6b80ba89eec1a4e84a2c6a71945cd9",
+      "behind_main": 2870,
+      "ahead_main": 4,
+      "last_commit": "2026-07-26T05:19:20-04:00 test: surface validator cleanup failures",
+      "skill_changes": []
+    },
+    {
+      "branch": "codex/claude-skill-flatten",
+      "sha": "7535acb02fbaed368a1cbf6d33435786163eee36",
+      "behind_main": 2870,
+      "ahead_main": 3,
+      "last_commit": "2026-07-26T05:04:28-04:00 fix: close Claude skill migration review gaps",
+      "skill_changes": []
+    },
+    {
+      "branch": "codex/ito-inference-e2e-20260807-019fdd61",
+      "sha": "c0e532d8f6dbb6a016175d8cb3448e7c6797e00c",
+      "behind_main": 2810,
+      "ahead_main": 1,
+      "last_commit": "2026-08-07T14:57:38-04:00 feat: add gated Itô inference skill lifecycle",
+      "skill_changes": [
+        "M\tskills/ito-inference/SKILL.md"
+      ]
+    },
+    {
+      "branch": "codex/ito-training-e2e-20260807-019fdd61",
+      "sha": "c7ebc65e7c8bbc9751058fbfe2cea37832372782",
+      "behind_main": 2810,
+      "ahead_main": 3,
+      "last_commit": "2026-08-07T15:06:46-04:00 fix(skills): wire Ito training bridge and reconcile manifests",
+      "skill_changes": [
+        "M\tskills/ito-training/SKILL.md"
+      ]
+    },
+    {
+      "branch": "codex/lane2-ecc-sponsor-cleanup-20260910",
+      "sha": "863dad8304e9a70f8909b49141244c010a0cc95d",
+      "behind_main": 2353,
+      "ahead_main": 0,
+      "last_commit": "2026-09-28T01:26:17-04:00 docs(sponsors): reconcile inactive listings with current main",
+      "skill_changes": []
+    },
+    {
+      "branch": "codex/unified-ecc-confirmation-hardening-20260807-019fdd61",
+      "sha": "467f1ea0c7685bf573d229ebf5ec8fc10a9c7b2d",
+      "behind_main": 2810,
+      "ahead_main": 4,
+      "last_commit": "2026-08-07T15:23:11-04:00 fix: keep workload confirmations server-side",
+      "skill_changes": [
+        "M\tskills/ito-compute/SKILL.md",
+        "M\tskills/ito-inference/SKILL.md",
+        "M\tskills/ito-training/SKILL.md"
+      ]
+    },
+    {
+      "branch": "codex/wb03-tcas-hook-b",
+      "sha": "444d2baa39033af10ef334e608014978ed46a068",
+      "behind_main": 2474,
+      "ahead_main": 3,
+      "last_commit": "2026-09-15T15:32:59-04:00 fix: drop duplicate tool payload key",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/cargo/ecc2/cargo-minor-and-patch-4d056e307f",
+      "sha": "e0d199aff39177bc55bb22a3dbf52dabd055133c",
+      "behind_main": 0,
+      "ahead_main": 1,
+      "last_commit": "2026-11-30T04:55:44Z chore(deps): bump the cargo-minor-and-patch group across 1 directory with 6 updates",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/cargo/ecc2/cargo-minor-and-patch-9f46279604",
+      "sha": "13de58033a6271c13108dbad2e05b2052508a3e5",
+      "behind_main": 207,
+      "ahead_main": 0,
+      "last_commit": "2026-11-17T05:44:27Z chore(deps): bump the cargo-minor-and-patch group",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/cargo/ecc2/cargo-security-1cadb97a2a",
+      "sha": "c9b466e0d076f03dec50ea88a9a89e176ab359c3",
+      "behind_main": 0,
+      "ahead_main": 1,
+      "last_commit": "2026-12-01T22:33:11Z chore(deps): bump cookie",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/cargo/ecc2/rusqlite-0.42.0",
+      "sha": "978bcafd1cfe19f179c08398aeb00cba6fb7adba",
+      "behind_main": 207,
+      "ahead_main": 0,
+      "last_commit": "2026-11-17T05:44:32Z chore(deps): bump rusqlite from 0.41.1 to 0.42.0 in /ecc2",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/cargo/ecc2/rusqlite-0.43.0",
+      "sha": "d46cc9d37d8a1a636dea18b710dd70ab8677d727",
+      "behind_main": 0,
+      "ahead_main": 1,
+      "last_commit": "2026-11-23T04:55:18Z chore(deps): bump rusqlite from 0.42.0 to 0.43.0 in /ecc2",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/github_actions/actions-minor-and-patch-81c4f60616",
+      "sha": "4397a7a1e582785b403fad4b2de0390c479018e0",
+      "behind_main": 0,
+      "ahead_main": 1,
+      "last_commit": "2026-11-23T04:55:44Z chore(deps): bump ruby/setup-ruby",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/github_actions/actions-minor-and-patch-dc5ed02c9f",
+      "sha": "9c409b947afe91eae78cc3eddf376a58721ce277",
+      "behind_main": 207,
+      "ahead_main": 0,
+      "last_commit": "2026-11-17T05:44:51Z chore(deps): bump actions/upload-artifact",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/github_actions/actions/setup-python-7.1.0",
+      "sha": "78f2708a88511e8b935e63e18becd11b09943ff4",
+      "behind_main": 207,
+      "ahead_main": 0,
+      "last_commit": "2026-11-17T05:44:55Z chore(deps): bump actions/setup-python from 6.2.0 to 7.1.0",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/express-5.3.0",
+      "sha": "1327bbe79adc69c170cea4da7ba941a4a5555373",
+      "behind_main": 208,
+      "ahead_main": 1,
+      "last_commit": "2026-11-17T05:45:02Z chore(deps-dev): bump express from 4.22.3 to 5.3.0",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/js-yaml-5.5.0",
+      "sha": "c19d97cc3fb9b58427694ac28978832279fb8383",
+      "behind_main": 902,
+      "ahead_main": 0,
+      "last_commit": "2026-10-29T23:26:05Z chore(deps): bump js-yaml from 4.3.2 to 5.5.0",
+      "skill_changes": []
+    },
+    {
+      "branch": "dependabot/npm_and_yarn/npm-minor-and-patch-06e5d97888",
+      "sha": "28ee34ac8029803fa471b15049f211e58b1d34da",
+      "behind_main": 0,
+      "ahead_main": 1,
+      "last_commit": "2026-11-30T04:56:53Z chore(deps): bump the npm-minor-and-patch group across 1 directory with 7 updates",
+      "skill_changes": []
+    },
+    {
+      "branch": "docs/lane-rules-20260916",
+      "sha": "2bcba5b66f322b10cd3c6a807e03a21bda528960",
+      "behind_main": 2425,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T22:06:49-04:00 Merge branch 'main' into docs/lane-rules-20260916",
+      "skill_changes": []
+    },
+    {
+      "branch": "docs/roadmap-20260902",
+      "sha": "a7f02aa75cf0a86b50c8362a3875fa925d765a09",
+      "behind_main": 2559,
+      "ahead_main": 1,
+      "last_commit": "2026-09-02T07:21:13-04:00 docs: add a short roadmap with vision, plan, and next 90 days",
+      "skill_changes": []
+    },
+    {
+      "branch": "docs/star-history-badges",
+      "sha": "4dc87f4e118448e8f8ab067fae6d24eccade4cf5",
+      "behind_main": 2763,
+      "ahead_main": 3,
+      "last_commit": "2026-08-15T15:34:53-04:00 docs(readme): replace broken star-history embed with generated chart",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/anti-slop-roast-skills",
+      "sha": "14760fb24362ab53dd658af83467c878fb5aee4b",
+      "behind_main": 2751,
+      "ahead_main": 3,
+      "last_commit": "2026-08-28T14:02:09-04:00 fix(install): remove stale .kimi self-install mirror, guard against recurrence",
+      "skill_changes": [
+        "A\t.agents/skills/source-command-add-language-rules/SKILL.md",
+        "A\t.agents/skills/source-command-database-migration/SKILL.md",
+        "A\t.agents/skills/source-command-feature-development/SKILL.md",
+        "A\tskills/anti-slop/SKILL.md",
+        "A\tskills/ito-serve/SKILL.md",
+        "A\tskills/ito-serve/scripts/serve-status.sh",
+        "M\tskills/orch-refine-code/SKILL.md",
+        "A\tskills/roast-me/SKILL.md",
+        "M\tskills/tdd-workflow/SKILL.md"
+      ]
+    },
+    {
+      "branch": "feat/desk-pattern-skills-20260902",
+      "sha": "125826365e7fb4eb88130940bb9de109bce09698",
+      "behind_main": 2559,
+      "ahead_main": 1,
+      "last_commit": "2026-09-02T07:19:32-04:00 feat(skills): port operator desk patterns as generic skills",
+      "skill_changes": [
+        "A\tskills/counterparty-channel-discipline/SKILL.md",
+        "A\tskills/counterparty-channel-discipline/references/channel-policy.example.yaml",
+        "A\tskills/counterparty-channel-discipline/references/strict-prompt.template.md",
+        "A\tskills/esign-field-placement/SKILL.md",
+        "A\tskills/esign-field-placement/references/placement-checklist.md",
+        "A\tskills/master-agreement-generator/SKILL.md",
+        "A\tskills/master-agreement-generator/references/master-template.example.md",
+        "A\tskills/master-agreement-generator/references/spec.example.json",
+        "A\tskills/master-agreement-generator/scripts/build-agreement.js",
+        "A\tskills/operator-approval-loop/SKILL.md",
+        "A\tskills/operator-approval-loop/references/approval-ledger.sql"
+      ]
+    },
+    {
+      "branch": "feat/ecc-063-agent-plugins-manifest",
+      "sha": "83f2aa318ea74b7cfcf3f53c77c9754b130d42d5",
+      "behind_main": 2363,
+      "ahead_main": 2,
+      "last_commit": "2026-09-22T19:09:58-04:00 fix(plugins): point directory policy URLs at the live ecc.tools pages",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/eval-harness-frameworks-20260902",
+      "sha": "20244f51b1e37c97e92cdd42aa0b2b464c9f4892",
+      "behind_main": 2559,
+      "ahead_main": 1,
+      "last_commit": "2026-09-02T07:26:30-04:00 feat(eval-harness): add capsule, gate, replay, and receipt frameworks",
+      "skill_changes": [
+        "M\tskills/eval-harness/SKILL.md"
+      ]
+    },
+    {
+      "branch": "feat/hook-runtime-consent",
+      "sha": "a6bffe9665995fec40a1e68763a405f138f0333d",
+      "behind_main": 2567,
+      "ahead_main": 1,
+      "last_commit": "2026-08-30T15:16:49-04:00 test(ci): confirm hooks in packed target smoke",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/ito-compute-skill",
+      "sha": "3a4d6846942dc76da927437b25239d63396b7400",
+      "behind_main": 2904,
+      "ahead_main": 3,
+      "last_commit": "2026-07-23T20:37:33-04:00 docs(ito-compute): canonical skill lives in ECC, npm package marked publishing soon",
+      "skill_changes": [
+        "A\tskills/ito-compute/SKILL.md"
+      ]
+    },
+    {
+      "branch": "feat/pi-core-profile",
+      "sha": "1188e11a931410f8527d26d8d015e4a5c88995bb",
+      "behind_main": 2135,
+      "ahead_main": 6,
+      "last_commit": "2026-09-29T20:30:12-04:00 fix(pi-core): refresh the skill-triggers registry digest after the api-design redaction",
+      "skill_changes": [
+        "M\tskills/api-design/SKILL.md"
+      ]
+    },
+    {
+      "branch": "feat/pr-burst-protection",
+      "sha": "0cf3a25d57a64aca27d00495b0ff7891c545613f",
+      "behind_main": 1241,
+      "ahead_main": 0,
+      "last_commit": "2026-10-15T15:16:13-04:00 docs(ci): keep PR moderation limited to submission rate",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/sandbox-tier0-foundation",
+      "sha": "996c4a6e18db2d5b69bc61903560cda07b6d18ff",
+      "behind_main": 2507,
+      "ahead_main": 10,
+      "last_commit": "2026-09-08T22:56:01-04:00 fix(sandbox): keep Windows mock execution runtime-free",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/sandbox-tier1-podman-ux",
+      "sha": "bce20c2ba6c6b9e552cccd5b76035b2063bd36b7",
+      "behind_main": 2507,
+      "ahead_main": 22,
+      "last_commit": "2026-09-08T22:56:10-04:00 test(sandbox): make consent fixture host-portable",
+      "skill_changes": [
+        "A\tskills/sandbox-testing/SKILL.md",
+        "A\tskills/sandbox-testing/agents/openai.yaml",
+        "M\tskills/terminal-opener/SKILL.md",
+        "M\tskills/terminal-opener/scripts/open-terminal.js"
+      ]
+    },
+    {
+      "branch": "feat/sandbox-tier2-native-vm",
+      "sha": "1d7f408308ccc75f8fe4fb78804639f91cd9482c",
+      "behind_main": 2507,
+      "ahead_main": 29,
+      "last_commit": "2026-09-08T22:57:34-04:00 test(sandbox): bind fabric mocks to the runner host",
+      "skill_changes": [
+        "A\tskills/sandbox-testing/SKILL.md",
+        "A\tskills/sandbox-testing/agents/openai.yaml",
+        "M\tskills/terminal-opener/SKILL.md",
+        "M\tskills/terminal-opener/scripts/open-terminal.js"
+      ]
+    },
+    {
+      "branch": "feat/tcas-shadow-receipts-20260915",
+      "sha": "3734f6cb3aff468a2b0aab9b3797795a41025cae",
+      "behind_main": 2473,
+      "ahead_main": 0,
+      "last_commit": "2026-09-15T01:42:13-04:00 feat: add passive TCAS shadow receipts",
+      "skill_changes": []
+    },
+    {
+      "branch": "feat/verified-tool-outcomes-20261115",
+      "sha": "080bfd714b933f13b01c886180965e074df536f9",
+      "behind_main": 845,
+      "ahead_main": 0,
+      "last_commit": "2026-11-15T01:48:45-05:00 fix(pi): refresh generated harness construction skill",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/2.2.1-release-bugs",
+      "sha": "165074ecf40aaa9f95173f5182509c8193c48b86",
+      "behind_main": 2508,
+      "ahead_main": 0,
+      "last_commit": "2026-09-07T18:09:46-04:00 test: fix Windows ownership paths and failure annotations",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/2894-checks-20260915",
+      "sha": "6566216f795b111efc282345daa237b40034fe8e",
+      "behind_main": 2690,
+      "ahead_main": 17,
+      "last_commit": "2026-09-15T14:05:47-04:00 fix: stabilize Windows Plan Canvas startup identity lookup",
+      "skill_changes": [
+        "M\t.agents/skills/plan-canvas/SKILL.md",
+        "M\tskills/plan-canvas/SKILL.md"
+      ]
+    },
+    {
+      "branch": "fix/3037-checks-20260915",
+      "sha": "37f2bbf6c98bcc4dde0527e36b39f8dff026befa",
+      "behind_main": 2507,
+      "ahead_main": 18,
+      "last_commit": "2026-09-15T14:21:57-04:00 test: make directory identity mocks safe for Windows inodes",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/3116-home-install-exclusions",
+      "sha": "c023a8e5a7809eb835595db996f5b5371139ed06",
+      "behind_main": 2460,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T21:03:28-04:00 Merge branch 'main' into fix/3116-home-install-exclusions",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/3136-gateguard-batch-consistency",
+      "sha": "66462a5bf1c0cc5ca52cf5573ed8b49f96c27184",
+      "behind_main": 2461,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T21:03:31-04:00 Merge branch 'main' into fix/3136-gateguard-batch-consistency",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/3160-session-summary-scope",
+      "sha": "52587005d4a559988173cbe97f90a83a8f6963c1",
+      "behind_main": 2470,
+      "ahead_main": 2,
+      "last_commit": "2026-09-19T01:35:33-04:00 fix(session-start): tolerate Windows path forms in repo identity match (#3160)",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/ci-node18-test-job",
+      "sha": "f0378ccdb63ec434041f1cef1a1b77b86c8fa39f",
+      "behind_main": 2468,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T18:47:05-04:00 fix(tests): feed guided install PTY answers only after each prompt",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/ecc-issue-creation-guard",
+      "sha": "613580005178dafc0c3e0b96428e07c3be73f93d",
+      "behind_main": 1216,
+      "ahead_main": 2,
+      "last_commit": "2026-10-25T14:49:25-04:00 ci: run Issue guard on supported Node 22",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/gateguard-git-destructive-gaps",
+      "sha": "390c308acc067c1a81647c4ffedcb289f564a708",
+      "behind_main": 2421,
+      "ahead_main": 1,
+      "last_commit": "2026-09-19T02:20:49-04:00 Gate ref- and history-destroying git commands in GateGuard",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/hooks-json-schema-keys",
+      "sha": "10e345eb1d2694829ed7790daeaaf9cca81d4fca",
+      "behind_main": 2470,
+      "ahead_main": 1,
+      "last_commit": "2026-09-18T18:35:28-04:00 fix(hooks): enforce loader-documented keys in shipped hooks configs",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/install-self-install-guard",
+      "sha": "a352ed4c87524d506f2784e4767c7820ef4f5c97",
+      "behind_main": 2561,
+      "ahead_main": 1,
+      "last_commit": "2026-08-30T23:24:05-04:00 fix(install): reject target roots inside the ECC source repo",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/ito-capability-policy-20260816",
+      "sha": "0e7f95bf2f47227c7d509ae8e1ca52994ba477b3",
+      "behind_main": 2751,
+      "ahead_main": 2,
+      "last_commit": "2026-09-17T00:37:22-04:00 P4.1: preserve worktree work (2026-09-16)",
+      "skill_changes": [
+        "A\t.agents/skills/source-command-add-language-rules/SKILL.md",
+        "A\t.agents/skills/source-command-database-migration/SKILL.md",
+        "A\t.agents/skills/source-command-feature-development/SKILL.md",
+        "M\tskills/ito-compute/SKILL.md"
+      ]
+    },
+    {
+      "branch": "fix/memory-auth-capability-boundary-20260915",
+      "sha": "3c2dc582c975d313e0d4b7b74edca0ca6484f810",
+      "behind_main": 2475,
+      "ahead_main": 2,
+      "last_commit": "2026-09-15T14:24:01-04:00 docs(mcp): expose memory auth boundary",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/open-issue-sweep",
+      "sha": "9fe72c88bf2563179c61a07bab49014c014d6970",
+      "behind_main": 1239,
+      "ahead_main": 1,
+      "last_commit": "2026-10-16T21:48:00-04:00 fix(commands): drop unrendered LITE_MODE_FLAG token from codeagent-wrapper calls",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/opencode-plugin-entry",
+      "sha": "1a8beb71c5282ddfe77c72ab0290961a820e3d89",
+      "behind_main": 2469,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T18:39:57-04:00 fix(opencode): add resolvable package entry and loadable in-place sources",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/plan-canvas-loading-hang",
+      "sha": "d5fe0e6e1a449f66d4b4bbd988a8cfa2eab1e633",
+      "behind_main": 2690,
+      "ahead_main": 18,
+      "last_commit": "2026-09-19T16:38:27-04:00 Merge pull request #3132 from affaan-m/fix/2894-checks-20260915",
+      "skill_changes": [
+        "M\t.agents/skills/plan-canvas/SKILL.md",
+        "M\tskills/plan-canvas/SKILL.md"
+      ]
+    },
+    {
+      "branch": "fix/plan-canvas-spawn-import",
+      "sha": "6e047afe6a67f6b2feba160337d9a5341801cf2d",
+      "behind_main": 2363,
+      "ahead_main": 2,
+      "last_commit": "2026-09-21T15:00:50-04:00 fix(control-pane): drop unused child_process spawn import (lint red on main)",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/readme-badges-star-history-20260918",
+      "sha": "522b49a3c521b1f83fa72513c871174af337b27c",
+      "behind_main": 2422,
+      "ahead_main": 0,
+      "last_commit": "2026-09-18T22:13:36-04:00 Merge branch 'main' into fix/readme-badges-star-history-20260918",
+      "skill_changes": []
+    },
+    {
+      "branch": "fix/rules-language-neutral-2026-09-02",
+      "sha": "2d99964125d48ae1087cfb846b9d59e84535c48b",
+      "behind_main": 2499,
+      "ahead_main": 6,
+      "last_commit": "2026-09-10T14:52:00-04:00 Merge branch 'main' into fix/rules-language-neutral-2026-09-02",
+      "skill_changes": []
+    },
+    {
+      "branch": "focus-queue/agent-bde42016-3b52-4d3a-8bc8-77360238fb62",
+      "sha": "b2cb4b399bb6a390802e96abcc6af8df88ac1fd2",
+      "behind_main": 473,
+      "ahead_main": 0,
+      "last_commit": "2026-11-06T00:29:43-05:00 test: remove redundant coverage checkout assertion",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-20261009-verified",
+      "sha": "34a97fa898a1b8c23766a80c12657afd6b85222a",
+      "behind_main": 1793,
+      "ahead_main": 0,
+      "last_commit": "2026-10-09T21:04:20-04:00 fix: reject unsupported env split-string escapes",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-20261010",
+      "sha": "f614e82ae58a83c9ffb1bc94e0b19e681bd197ec",
+      "behind_main": 1460,
+      "ahead_main": 0,
+      "last_commit": "2026-10-10T20:38:40-04:00 fix(session): preserve alias identity when its store is unreadable",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-20261011",
+      "sha": "137ec69adc897cf2de704ceddc75922b2ada29f8",
+      "behind_main": 1335,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T06:51:30-04:00 test: verify Windows lock refusal after committed publication",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-followup-20261011",
+      "sha": "9fdf1ca277acbdaf36cbd6fe21a2c16c50d65244",
+      "behind_main": 1244,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T20:45:01-04:00 test: recognize unavailable Windows symlink privilege",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-incoming-20261011",
+      "sha": "ee77b3a9302c9a372d0fe3dc6b53fd1718cba797",
+      "behind_main": 1295,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T13:45:04-04:00 test: allow bounded CLI startup on loaded runners",
+      "skill_changes": []
+    },
+    {
+      "branch": "integration/ecc-043-observer-20261011",
+      "sha": "6bb27e246947ec7d5fd400395f08e273c4bddd63",
+      "behind_main": 1244,
+      "ahead_main": 18,
+      "last_commit": "2026-10-11T20:49:55-04:00 Merge reviewed Windows symlink fixture capability handling",
+      "skill_changes": [
+        "M\tskills/agent-self-evaluation/scripts/evaluate.py",
+        "M\tskills/continuous-learning-v2/hooks/observe.sh",
+        "M\tskills/skill-comply/scripts/run.py",
+        "A\tskills/skill-comply/tests/test_run.py",
+        "M\tskills/skill-comply/tests/test_runner.py"
+      ]
+    },
+    {
+      "branch": "integration/ecc-043-tdd-path-20261011",
+      "sha": "fa802dc81611ea1f508083cc609604a5b2630e03",
+      "behind_main": 1243,
+      "ahead_main": 9,
+      "last_commit": "2026-10-12T02:22:30-04:00 test: preserve story allocation worker diagnostics",
+      "skill_changes": [
+        "M\tskills/tdd-workflow/SKILL.md"
+      ]
+    },
+    {
+      "branch": "ito/strategic-ecc-distribution-20260816",
+      "sha": "e169ff9397d6d5e28c6321aa8bf8fff65c610d5c",
+      "behind_main": 2752,
+      "ahead_main": 1,
+      "last_commit": "2026-08-16T17:43:37-04:00 test(release): verify packed Ito distribution",
+      "skill_changes": []
+    },
+    {
+      "branch": "main",
+      "sha": "4adeee6732a12d1540f49a4d50a38ce8c97f9a53",
+      "behind_main": 0,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T20:13:45-05:00 Merge pull request #4052 from affaan-m/repair/combined-postmerge-20261119",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-2646-antigravity-wrapper",
+      "sha": "e8cba155a8ebd86a0a988ecc95b8da7ef9c08827",
+      "behind_main": 2351,
+      "ahead_main": 0,
+      "last_commit": "2026-09-28T00:16:09-04:00 fix: make optional reviewer dispatch clean up safely",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-3656-real-exempt-location",
+      "sha": "dcb947a4e11f3c6fcaf8870e014005b48818a070",
+      "behind_main": 1138,
+      "ahead_main": 0,
+      "last_commit": "2026-10-25T17:47:30-04:00 fix(gateguard): judge exempt globs against real target location",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-continuation-20261029",
+      "sha": "66d7b0587bf5784fa9173020719f173b2d65d198",
+      "behind_main": 854,
+      "ahead_main": 0,
+      "last_commit": "2026-10-29T19:43:24-07:00 chore(context): bind curated triggers to reviewed guidance repairs",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-stewardship-20261029",
+      "sha": "61472d54c0dd71ee647d21590593a84d94ab6a19",
+      "behind_main": 904,
+      "ahead_main": 0,
+      "last_commit": "2026-10-29T15:22:45-07:00 test: disable background maintenance in isolated Git fixtures",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-stewardship-gateguard-2026-08-29",
+      "sha": "fef3b84141134a2a7336956d30309b7b4621158d",
+      "behind_main": 2619,
+      "ahead_main": 9,
+      "last_commit": "2026-08-29T14:45:22-04:00 fix(gateguard): match heredoc tab-strip order",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/pr-stewardship-truth-2026-08-29",
+      "sha": "44a8a1fb17c4eb5af78ad752a995a720281151f9",
+      "behind_main": 2619,
+      "ahead_main": 14,
+      "last_commit": "2026-08-29T14:42:59-04:00 fix: close truth and portability review gaps",
+      "skill_changes": [
+        "M\tskills/gateguard/SKILL.md",
+        "M\tskills/skill-comply/pyproject.toml",
+        "M\tskills/skill-comply/scripts/runner.py",
+        "M\tskills/skill-comply/tests/test_runner.py",
+        "M\tskills/skill-stocktake/scripts/quick-diff.sh",
+        "M\tskills/skill-stocktake/scripts/scan.sh"
+      ]
+    },
+    {
+      "branch": "maint/qshanx-governance-20261025",
+      "sha": "7b1449ef53248a050c77a90ccecc515f35009432",
+      "behind_main": 1138,
+      "ahead_main": 0,
+      "last_commit": "2026-10-25T17:51:30-04:00 feat(governance): port optional module and context workflows",
+      "skill_changes": []
+    },
+    {
+      "branch": "maint/release-2.2-ready",
+      "sha": "51982fdab1d27f370c6de47aa12d06d72f07f0a7",
+      "behind_main": 2691,
+      "ahead_main": 0,
+      "last_commit": "2026-08-25T17:27:26-04:00 test(opencode): verify recovery through descriptors",
+      "skill_changes": []
+    },
+    {
+      "branch": "release/ecc-universal-2.2.2",
+      "sha": "e3afc47a8bf3089d56d9255763ff18e825e71745",
+      "behind_main": 2472,
+      "ahead_main": 0,
+      "last_commit": "2026-09-15T14:39:38-04:00 test: align release expectations with version and OpenCode dist",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/combined-postmerge-20261119",
+      "sha": "5f6015139adeb0041d15ff003e235bbf7940849d",
+      "behind_main": 1,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T19:40:50-05:00 Merge reviewed immutable legacy session transitions",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ecc-043-classifier-cli-20261011",
+      "sha": "0a95983b740a5117f47d3abebb76e0a0f0fab241",
+      "behind_main": 1251,
+      "ahead_main": 6,
+      "last_commit": "2026-10-11T18:26:05-04:00 fix: handle classifier parse failures at CLI boundary",
+      "skill_changes": [
+        "M\tskills/continuous-learning-v2/hooks/observe.sh",
+        "M\tskills/skill-comply/scripts/run.py",
+        "A\tskills/skill-comply/tests/test_run.py"
+      ]
+    },
+    {
+      "branch": "repair/ecc-043-evaluator-review-20261011",
+      "sha": "6c9c25158a51e6f4a6ad37f32ae6cd7b1fd01150",
+      "behind_main": 1263,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T15:35:17-04:00 fix: address evaluator portability and recording review findings",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/macos-await-4052-20261119",
+      "sha": "5f6015139adeb0041d15ff003e235bbf7940849d",
+      "behind_main": 1,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T19:40:50-05:00 Merge reviewed immutable legacy session transitions",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/runtime-followups-20261119",
+      "sha": "f37ab7eac7dd9c6f032f7c220bb4f523d061f97e",
+      "behind_main": 22,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T17:39:33-05:00 test: backdate held log lock without an existence race",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-canvas-20261119",
+      "sha": "c368e85720405b0bd03ba67727a2a6a9ff8b4499",
+      "behind_main": 23,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T17:50:17-05:00 fix: freeze preview editing while Finish is pending",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-canvas-delivery-4052-20261119",
+      "sha": "5c61c1c4602384830efbf4152aea76b5427c9dd2",
+      "behind_main": 8,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T18:45:07-05:00 fix: confirm delayed Finish acceptance in canvas status",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-canvas-fractional-4052-20261119",
+      "sha": "4368a6aa786a6c4695ff4b3355f5bd0ce1743817",
+      "behind_main": 4,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T19:05:24-05:00 fix: reconcile captured snapshot coverage with durable receipts",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-legacy-transitions-4052-20261119",
+      "sha": "e5d4f4647803e6977e9d138b6e09e0c34be1d80f",
+      "behind_main": 3,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T19:35:34-05:00 fix: preserve canvas reply and end snapshots",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-numeric-replay-4052-20261119",
+      "sha": "abe44247e35deea3dad45738cbf0a89d34372e0a",
+      "behind_main": 7,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T18:57:51-05:00 fix: preserve bounded subpixel canvas nudges",
+      "skill_changes": []
+    },
+    {
+      "branch": "repair/ui-replay-validation-4052-20261119",
+      "sha": "442ca47a1c01ef08805af3447ce5e85ab55e4b77",
+      "behind_main": 11,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T18:26:30-05:00 fix: reject lossy canvas replay before export",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/adapters-20261119",
+      "sha": "63bcb324af6a5360636109a5339b8d13c85d9c88",
+      "behind_main": 178,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T15:17:37-05:00 fix(stocktake): fail visibly on incomplete observation logs",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/antigravity-20261119",
+      "sha": "c274336420eb1d91831f5adcedae0ee03bf963e1",
+      "behind_main": 39,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T16:29:54-05:00 test: verify generated Antigravity bootstrap matches module execution",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/canonical-fixture-repair-20261119",
+      "sha": "c4a3a0d261b3ffacc65f95d2bfb0cadfd8d3100e",
+      "behind_main": 25,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T17:20:52-05:00 fix: snapshot replay JSON before hashing and persistence",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/deps-20261119",
+      "sha": "1ee7ca4b3b818bc2bbaadb804a82f92d09cc8429",
+      "behind_main": 183,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T15:21:04-05:00 chore(deps): integrate verified Rust and action updates",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/runtime-20261119",
+      "sha": "af5ccb77ab599731f5c5838f4d7377815360083a",
+      "behind_main": 51,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T15:58:43-05:00 test: control context suggestion budgets through the hook wrapper",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/security-eval-20261119",
+      "sha": "2105d3279a6ad847b271c09cb1809e9c140d81d4",
+      "behind_main": 147,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T15:20:54-05:00 Merge reviewed PR #3939 opt-in local work-item artifact verification",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/ui-antigravity-combined-20261119",
+      "sha": "ea52804c5e2feeaea015e9d9f8c8161cb11f1c32",
+      "behind_main": 27,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T16:33:28-05:00 Merge reviewed experimental Antigravity candidate into combined integration",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/ui-bootstrap-20261119",
+      "sha": "c0cfd5727ee98a934f4b03e95404b42c2302df5f",
+      "behind_main": 43,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T16:25:03-05:00 test: separate missing hook targets from stdin pipe failures",
+      "skill_changes": []
+    },
+    {
+      "branch": "review/ui-canvas-20261119",
+      "sha": "2af406a1e045457e488d4adcf397e2bee3498845",
+      "behind_main": 42,
+      "ahead_main": 0,
+      "last_commit": "2026-11-19T16:27:12-05:00 Merge isolated bootstrap transport regressions into UI review",
+      "skill_changes": []
+    },
+    {
+      "branch": "steward/classifier-arrival-20261011",
+      "sha": "ae4bc283ae1686155285a4cf5271d6f8497bdce2",
+      "behind_main": 1258,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T16:02:31-04:00 fix: preserve classifier parse failures through compliance grading",
+      "skill_changes": []
+    },
+    {
+      "branch": "steward/late-arrivals-20261011",
+      "sha": "d60c90708c73582669af17700d5775f99e3e04fe",
+      "behind_main": 1287,
+      "ahead_main": 0,
+      "last_commit": "2026-10-11T15:05:36-04:00 test: exercise real Python discovery failure controls",
+      "skill_changes": []
+    },
+    {
+      "branch": "steward/observer-scope-20261011",
+      "sha": "d899802623f14637217207f257ef8b5c0c9aace2",
+      "behind_main": 1293,
+      "ahead_main": 2,
+      "last_commit": "2026-10-11T17:10:59-04:00 fix: prepare observer scope repair with capture safety controls",
+      "skill_changes": [
+        "M\tskills/continuous-learning-v2/hooks/observe.sh"
+      ]
+    },
+    {
+      "branch": "stewardship/20261116",
+      "sha": "f17308d50fa0053803b2c8db598499e2f12ad774",
+      "behind_main": 331,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T14:38:50-05:00 fix(ci): keep scheduled provenance audits on the verified npm toolchain",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/integration-20261116-b",
+      "sha": "94638582873593bcc359ac8dc4004b22c7077343",
+      "behind_main": 209,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T23:29:02-05:00 test(session): locate the mode fixture inside its private directory",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/opencode-jsonc-3590-20261025",
+      "sha": "7f0b6ce50043179bffe2ff5f4292b879ffab7f76",
+      "behind_main": 1134,
+      "ahead_main": 0,
+      "last_commit": "2026-10-25T18:20:40-04:00 fix(install): reject malformed empty-container JSONC commas",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-2492-20261116",
+      "sha": "04fa58ae576c47a7015d753be50e6a5fe69cc0c1",
+      "behind_main": 324,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T21:11:01-05:00 docs(browser-qa): fix the claude-in-chrome MCP tool prefix",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-2729-20261116",
+      "sha": "6875b2aa0c96ea6b90f5f8c10955087a410e9cd8",
+      "behind_main": 324,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T21:04:35-05:00 fix(skill-stocktake): keep sorted inventory order past nine skills",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-2998-20261116",
+      "sha": "677afc1fc2c3e81b0cd51eb07c5efb4c5ac7ece7",
+      "behind_main": 324,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T21:01:55-05:00 fix(ecc2): detect bun.lock and npm-shrinkwrap.json lockfiles",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-3106-20261117",
+      "sha": "ce5b17fb45505dbc9a832497982ff6f989dfeb79",
+      "behind_main": 195,
+      "ahead_main": 0,
+      "last_commit": "2026-11-17T00:46:54-05:00 test(hooks): keep context-gate cwd fixtures inside private sandboxes",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-3224-20261116",
+      "sha": "0269ac06055d92bc705d2050799385d8529b786f",
+      "behind_main": 324,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T21:19:25-05:00 fix(opencode): run V2 shell reminders and post-edit hooks",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-3633-npm-lock",
+      "sha": "e6961a3658e4f2aac6d6b3a4b8d8d7fcf336b99f",
+      "behind_main": 1217,
+      "ahead_main": 2,
+      "last_commit": "2026-10-20T17:32:42-04:00 fix(deps): sync npm lockfile with Dependabot updates",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/pr-3946-20261116",
+      "sha": "fa47c22778c4d3e50c2916aea8c668e1eaf91f66",
+      "behind_main": 321,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T21:28:22-05:00 fix(deps): dedupe yarn.lock to match npm lock resolutions",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/verification-recovery-20261116",
+      "sha": "fa8db58448b45f1eb3f97dd8a48e8f90716cbb94",
+      "behind_main": 326,
+      "ahead_main": 0,
+      "last_commit": "2026-11-16T16:39:52-05:00 fix(ci): budget the complete JavaScript and Python coverage job",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/verified-pr-batch-3538-3566",
+      "sha": "a6db53f8353b43762960d5a5bceeba343b14638d",
+      "behind_main": 1192,
+      "ahead_main": 0,
+      "last_commit": "2026-10-20T18:41:19-04:00 fix(inspection): normalize diagnostic-looking Windows filenames",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/verified-pr-batch-3569-3578-owned",
+      "sha": "87e8d734a71f2f62bcd22ba547b10a0f7d8616ac",
+      "behind_main": 1145,
+      "ahead_main": 0,
+      "last_commit": "2026-10-25T15:06:01-04:00 fix(opencode): ship audited runtime dependencies",
+      "skill_changes": []
+    },
+    {
+      "branch": "stewardship/verified-pr-batch-3602-3621-owned",
+      "sha": "dd640d14ffccc6fbe2ed46ad63dc5f66394a6d99",
+      "behind_main": 1167,
+      "ahead_main": 0,
+      "last_commit": "2026-10-20T18:41:45-04:00 ci: refresh registry digest after skill-comply repair",
+      "skill_changes": []
+    }
+  ]
+}

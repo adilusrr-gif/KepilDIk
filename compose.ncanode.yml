@@ -1,0 +1,16 @@
+services:
+  ncanode:
+    image: malikzh/ncanode:3.5.1@sha256:052222f30ac73d9f0060a5c80c572723d25dd84e21073435795a10db254c02b8
+    restart: unless-stopped
+    environment:
+      NCANODE_CACHE_DIR: /app/cache/official-tls
+      NCANODE_CA_URL: >-
+        https://pki.gov.kz/cert/root_rsa_2020.cer https://pki.gov.kz/cert/root_gost_2022.cer
+        https://pki.gov.kz/cert/nca_rsa_2022.cer https://pki.gov.kz/cert/nca_gost_2022.cer
+    ports:
+      - "127.0.0.1:14579:14579"
+    volumes:
+      - ncanode_cache:/app/cache
+
+volumes:
+  ncanode_cache:

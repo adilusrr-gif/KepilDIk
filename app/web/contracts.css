@@ -1,0 +1,238 @@
+/* Shared KepilDik palette, taken from the sign-in screen. */
+:root {
+  color-scheme: light;
+  --bg: #fbf8f2;
+  --page-fill: linear-gradient(150deg, #fefcf6, var(--bg) 52%, #f8f5ec);
+  --paper: #fffcf5;
+  --surface: #faf7ef;
+  --ink: #022826;
+  --muted: #59685e;
+  --muted-soft: #657166;
+  --line: #dfd7c7;
+  --line-strong: #bdb7a4;
+  --field-line: #898e7f;
+  --green: #006446;
+  --green-dark: #044537;
+  --green-hover: #034c39;
+  --on-green: #fffef8;
+  --mint: #d9eddf;
+  --mint-edge: #88b89e;
+  --primary-fill: linear-gradient(110deg, var(--green-dark), var(--green));
+  --warning-bg: #f8eed8;
+  --warning-ink: #6b4917;
+  --warning-line: #decba6;
+  --danger: #9c332a;
+  --danger-bg: #f8e5de;
+}
+
+input[type="file"]::file-selector-button {
+  margin-inline-end: .55em;
+  padding: .42em .7em;
+  border: 1px solid var(--field-line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--green);
+  font: inherit;
+  cursor: pointer;
+}
+input[type="file"]:not(:disabled)::file-selector-button:hover {
+  background: var(--mint);
+  border-color: var(--green);
+}
+
+.history-content {
+  min-width: 0;
+  color: var(--ink);
+  container: archive / inline-size;
+}
+
+.archive-toolbar {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(10rem, .55fr) auto;
+  gap: .85rem;
+  align-items: end;
+}
+
+.archive-toolbar label {
+  color: var(--muted);
+  font-size: .8rem;
+  font-weight: 600;
+}
+
+.archive-toolbar input,
+.archive-toolbar select,
+.archive-toolbar button {
+  min-height: 44px;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  font-size: .9rem;
+}
+
+.archive-toolbar input,
+.archive-toolbar select {
+  color: var(--ink);
+}
+
+.archive-toolbar input::placeholder {
+  color: var(--muted-soft);
+}
+
+.archive-toolbar button {
+  color: var(--green);
+}
+
+#history-message {
+  margin: 1.1rem 0 .8rem;
+  color: var(--muted);
+  font-size: .83rem;
+}
+
+.history-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+  gap: .9rem;
+}
+
+.contract-sheet {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: clamp(1rem, 3cqi, 1.45rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+  overflow-wrap: anywhere;
+}
+
+.contract-sheet:hover,
+.contract-sheet:focus-within {
+  border-color: var(--green);
+  box-shadow: var(--shadow-md);
+}
+
+.contract-sheet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem .6rem;
+  color: var(--muted);
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-status {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  width: fit-content;
+  border-radius: var(--radius-sm);
+  background: var(--warning-bg);
+  color: var(--warning-ink);
+  padding: .18rem .5rem;
+  font-size: .75rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.contract-status::before {
+  content: "";
+  width: .35rem;
+  height: .35rem;
+  background: currentColor;
+  border-radius: 50%;
+}
+
+.contract-status.agreed {
+  background: var(--mint);
+  color: var(--green);
+}
+
+.contract-sheet h3 {
+  margin: 1.05rem 0 .35rem;
+  color: var(--ink);
+  font: 500 clamp(1.2rem, 4cqi, 1.5rem)/1.18 var(--serif);
+  letter-spacing: -.025em;
+}
+
+.contract-role {
+  margin-bottom: 1.3rem;
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.contract-sheet dl {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .35rem .75rem;
+  margin: auto 0 .85rem;
+  font-size: .84rem;
+}
+
+.contract-sheet dt {
+  color: var(--muted);
+}
+
+.contract-sheet dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.contract-open {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  min-height: 40px;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
+  color: var(--green);
+  font-size: .88rem;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.contract-open::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-md);
+}
+
+.contract-open:focus-visible {
+  outline: 0;
+}
+
+.contract-open:focus-visible::before {
+  outline: 3px solid var(--green);
+  outline-offset: 3px;
+}
+
+@container archive (max-width: 34rem) {
+  .archive-toolbar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: .6rem;
+  }
+
+  .archive-toolbar label:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@container archive (max-width: 18rem) {
+  .archive-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .contract-sheet {
+    transition: border-color .16s, box-shadow .16s;
+  }
+}

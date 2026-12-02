@@ -1,0 +1,244 @@
+/* Shared by the home, room, invitation and document verification layouts. */
+#kepildik-bot {
+  --kb-ink: var(--ink);
+  --kb-brand: var(--green);
+  --kb-muted: var(--muted);
+  --kb-line: var(--line);
+  --kb-right: max(18px, env(safe-area-inset-right));
+  --kb-bottom: max(16px, env(safe-area-inset-bottom));
+  color: var(--kb-ink);
+  font: 15px/1.45 "Segoe UI", Arial, sans-serif;
+  text-align: left;
+}
+#kepildik-bot *, #kepildik-bot *::before, #kepildik-bot *::after {box-sizing:border-box}
+#kepildik-bot [hidden] {display:none!important}
+#kepildik-bot button, #kepildik-bot input {font:inherit}
+#kepildik-bot button {margin:0; cursor:pointer; letter-spacing:normal; text-transform:none}
+#kepildik-bot button:disabled {cursor:default; opacity:.55}
+#kepildik-bot :focus-visible {outline:3px solid var(--green); outline-offset:3px}
+#kepildik-bot button:focus:not(:focus-visible) {outline:none}
+body.kb-present {padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+#bot-launcher {
+  position:fixed; bottom:var(--kb-bottom); right:var(--kb-right); z-index:120;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px;
+  width:auto; min-height:56px; padding:3px 16px 3px 4px;
+  border:1px solid var(--line-strong); border-radius:32px;
+  background:var(--paper); color:var(--kb-ink);
+  box-shadow:0 5px 20px #123c2929,0 1px 4px #16382c1a;
+}
+#bot-launcher:hover {background:var(--mint); color:var(--kb-brand); border-color:var(--mint-edge)}
+.kb-avatar {
+  width:48px; height:48px; overflow:hidden; flex:none; border-radius:50%;
+  background: radial-gradient(circle at 50% 62%,var(--mint),#eaf5e7 78%);
+}
+.kb-avatar video {width:100%; height:100%; object-fit:contain; transform:scale(1.2); display:block}
+.kb-launch-label {font-size:14px; font-weight:650}
+.kb-count {
+  display:grid; place-items:center; padding:0 5px; min-width:20px; height:20px;
+  border-radius:50px; background:var(--danger); color:var(--on-green); font-size:11px; font-weight:700;
+}
+#bot-notice {
+  position:fixed; right:var(--kb-right); bottom:calc(var(--kb-bottom) + 65px); z-index:119;
+  max-width:min(290px,calc(100vw - 36px)); padding:8px 13px;
+  border:1px solid var(--line); border-radius:12px; background:var(--paper); color:var(--kb-ink);
+  font-size:13px; box-shadow:0 3px 14px #132b2620; pointer-events:none;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+#bot-notice:empty {display:none}
+#bot-panel {
+  position:fixed; inset:auto var(--kb-right) var(--kb-bottom) auto; margin:0;
+  width:min(385px,calc(100vw - 32px)); max-width:none; padding:0;
+  max-height:calc(100vh - 40px); max-height:calc(100dvh - 40px);
+  border:1px solid var(--line); border-radius:20px; background:var(--paper);
+  color:var(--kb-ink); box-shadow:0 18px 65px #142d263b;
+  font:inherit; text-align:left; overflow:hidden;
+}
+#bot-panel[open] {display:flex; flex-direction:column}
+#bot-panel:not([open]) {display:none}
+#bot-panel::backdrop {background:#183b2e38}
+#bot-panel h2, #bot-panel h3, #bot-panel p, #bot-panel ul {margin:0; padding:0; color:inherit; text-align:left}
+#bot-panel h2, #bot-panel h3 {font-family:inherit; letter-spacing:normal; text-transform:none}
+#bot-panel h2 {font-size:20px; line-height:1.2; font-weight:650}
+#bot-panel h3 {font-size:15px; line-height:1.3; font-weight:650}
+#bot-panel .kb-header {display:flex; align-items:center; justify-content:space-between; flex:none; gap:12px; padding:18px 20px; background:var(--mint); border-bottom:1px solid var(--kb-line)}
+#bot-panel .kb-header-avatar {display:block; width:46px; height:46px; flex:none; object-fit:contain; border-radius:50%; background:var(--mint)}
+#bot-panel .kb-header > div {flex:1; min-width:0}
+#bot-panel .kb-header p {font-size:12px; margin-top:3px; color:var(--kb-muted)}
+#bot-panel .kb-body {min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 20px}
+#bot-panel section {padding:17px 0; margin:0; background:none; border:0; border-bottom:1px solid var(--kb-line)}
+#bot-panel section:last-child {border-bottom:0}
+#bot-panel #bot-actions {display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+#bot-panel button {display:inline-flex; align-items:center; justify-content:center; min-height:36px; padding:7px 12px; border:1px solid var(--kb-line); border-radius:11px; background:var(--paper); color:var(--kb-brand); box-shadow:none; font-size:13px; font-weight:600; line-height:1.25}
+#bot-panel button:not(:disabled):hover {background:var(--mint); color:var(--kb-ink); border-color:var(--mint-edge)}
+#bot-panel button.kb-icon {border-radius:50%; padding:0; width:36px; min-width:36px; height:36px; font-size:23px; font-weight:400}
+#bot-panel .kb-link {border-color:transparent; background:transparent; padding-inline:6px; text-decoration:underline; text-underline-offset:3px}
+#bot-panel .kb-section-head {display:flex; justify-content:space-between; align-items:center; gap:7px}
+#bot-panel .kb-explain, #bot-panel [role=status] {font-size:12px; color:var(--kb-muted); line-height:1.5}
+#bot-panel [role=status]:not(:empty) {margin-top:8px}
+#bot-date-form {display:block; padding:0; margin:10px 0 0}
+#bot-date-form label {display:block; margin:0 0 4px; font-weight:500; font-size:12px; color:var(--kb-muted)}
+#bot-date-form input {display:block; width:100%; min-width:0; height:41px; margin:0; padding:6px 10px; border:1px solid var(--field-line); border-radius:8px; color:var(--kb-ink); background:var(--paper); color-scheme:light}
+.kb-form-actions {display:flex; flex-wrap:wrap; gap:6px; margin-top:9px}
+#bot-panel #bot-due-save {color:var(--on-green); background:var(--green); border-color:var(--green)}
+#bot-panel #bot-due-save:hover:not(:disabled) {color:var(--on-green); background:var(--green-hover)}
+#bot-list {list-style:none}
+#bot-list li {margin-top:10px; padding:10px 11px; border:1px solid var(--kb-line); border-radius:9px; background:var(--surface)}
+#bot-list a {display:inline-block; min-height:24px; color:var(--kb-ink); font-size:14px; font-weight:600; overflow-wrap:anywhere; text-decoration:underline; text-underline-offset:3px}
+#bot-list li div {display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin-top:2px; font-size:12px; color:var(--kb-muted)}
+#bot-list strong {padding:2px 7px; font-size:11px; border-radius:40px; font-weight:600}
+.kb-overdue {background:var(--danger-bg); color:var(--danger)}
+.kb-soon {background:var(--warning-bg); color:var(--warning-ink)}
+@media (max-width:540px) {
+  #kepildik-bot {--kb-right:max(10px,env(safe-area-inset-right)); --kb-bottom:max(10px,env(safe-area-inset-bottom))}
+  #bot-launcher {min-height:52px; padding:2px; gap:0}
+  .kb-launch-label {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+  .kb-count {position:absolute; top:-2px; right:-3px}
+  #bot-notice {bottom:calc(var(--kb-bottom) + 59px)}
+  #bot-panel {width:calc(100% - var(--kb-right) - max(10px,env(safe-area-inset-left))); max-height:calc(100dvh - var(--kb-bottom) - max(10px,env(safe-area-inset-top)))}
+  #bot-panel .kb-header {padding:14px 16px}
+  #bot-panel .kb-body {padding:0 16px}
+  #bot-panel button {min-height:42px}
+  #bot-panel button.kb-icon {min-height:42px; min-width:42px}
+}
+@media print {
+  #kepildik-bot {display:none!important}
+  body.kb-present {padding-bottom:0}
+}
+
+#bot-panel #bot-guidance {margin:0 0 12px; padding-left:10px; border-left:2px solid var(--mint-edge); font-size:14px; color:var(--kb-ink)}
+
+#bot-panel:has(#bot-chat-view:not([hidden])) {
+  width:min(480px,calc(100% - var(--kb-right) - max(10px,env(safe-area-inset-left))));
+  border-color:var(--line); border-radius:22px; background:var(--paper);
+  box-shadow:0 20px 64px #13291f32,0 2px 8px #243c311a;
+}
+#bot-panel:has(#bot-chat-view:not([hidden])) .kb-header {
+  padding:13px 18px; background:var(--surface); border-color:var(--line);
+}
+#bot-panel #bot-chat-view {padding:10px 18px 15px; overflow-wrap:anywhere}
+#bot-panel #bot-chat-back {padding:4px 2px; min-height:28px; font-size:12px; text-decoration:none}
+#bot-panel #bot-chat-back::before {content:"←"; margin-right:3px}
+#bot-navigation-status:empty {display:none}
+#bot-panel #manager {padding:5px 0 0; border:0; background:transparent; box-shadow:none; min-width:0}
+#bot-panel .manager-heading, #bot-panel .manager-caption {
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+}
+#bot-panel .manager-heading h3 {font-size:17px; letter-spacing:-.02em}
+#bot-panel #manager-status {
+  display:inline-flex; align-items:center; gap:6px; flex:none; margin:0;
+  color:var(--kb-muted); font-size:12px;
+}
+#bot-panel #manager-status::before {content:""; width:7px; height:7px; border-radius:50%; background:var(--muted-soft)}
+#bot-panel #manager-status[data-state=ready]::before {background:var(--green)}
+#bot-panel #manager-status[data-state=busy]::before {background:var(--warning-ink)}
+#bot-panel #manager-status[data-state=offline]::before {background:var(--danger)}
+#bot-panel .manager-guide, #bot-panel .manager-suggestions, #bot-panel .manager-modes {
+  padding:0; margin:0; border:0; min-width:0;
+}
+#bot-panel .manager-guide {margin:9px 0 4px}
+#bot-panel .manager-guide > summary, #bot-panel .manager-suggestions > summary, #bot-panel .manager-modes > summary {
+  display:inline-flex; align-items:center; gap:8px; max-width:100%; min-height:30px;
+  color:var(--kb-muted); font:inherit; font-weight:600; font-size:12px; line-height:1.4;
+}
+#bot-panel .manager-chevron {
+  width:6px; height:6px; border:solid currentColor; border-width:0 1.4px 1.4px 0;
+  flex:none; transform:translateY(-2px) rotate(45deg);
+}
+#bot-panel details[open] > summary > .manager-chevron {transform:translateY(1px) rotate(225deg)}
+#bot-panel #manager-summary {margin-top:3px; font-size:13px; color:var(--kb-muted)}
+#bot-panel .manager-steps {margin:6px 0 12px; padding-left:20px; font-size:13px}
+#bot-panel #manager-empty {
+  margin:13px 0 7px; padding:14px 16px; width:fit-content; max-width:91%;
+  background:var(--surface); border-radius:15px 15px 15px 5px; font-size:14px;
+}
+#bot-panel .manager-history {
+  display:grid; align-content:start; gap:17px; margin:12px 0 7px; padding:4px 3px;
+  list-style:none; max-height:clamp(130px,34vh,310px); overflow:auto; overscroll-behavior:contain;
+  scrollbar-width:thin; scrollbar-color:var(--line-strong) transparent;
+}
+#bot-panel .manager-entry {
+  display:grid; gap:7px; padding:0; border:0; border-radius:0; background:transparent;
+  min-width:0; font-size:14px; line-height:1.5;
+}
+#bot-panel .manager-question-bubble, #bot-panel .manager-answer-bubble {
+  justify-self:start; max-width:92%; min-width:0; padding:10px 13px;
+  border-radius:15px 15px 15px 5px; background:var(--surface);
+}
+#bot-panel .manager-question-bubble {
+  justify-self:end; background:var(--bg); border-bottom-left-radius:15px; border-bottom-right-radius:5px;
+}
+#bot-panel .manager-question-bubble.mine {background:var(--green) var(--primary-fill); color:var(--on-green)}
+#bot-panel .manager-entry .meta {display:block; color:var(--muted); font-size:11px; line-height:1.4; font-weight:600}
+#bot-panel .manager-question-bubble.mine .meta {color:var(--mint)}
+#bot-panel .manager-entry .outdated {text-decoration:underline dotted; text-underline-offset:2px}
+#bot-panel .manager-entry p {margin-top:3px; white-space:pre-wrap; overflow-wrap:anywhere; font-weight:400}
+#bot-panel .manager-prompts {display:flex; flex-wrap:wrap; gap:5px; margin:3px 0 8px}
+#bot-panel .manager-prompts button {
+  min-height:30px; padding:5px 9px; border-radius:50px; font-size:12px; font-weight:500;
+}
+#bot-panel .manager-compose {
+  margin-top:5px; padding:8px; border:1px solid var(--line); border-radius:18px; background:var(--paper);
+  box-shadow:0 2px 5px #2c3d2c0a,0 1px 2px #2c3d2c08;
+}
+#bot-panel .manager-compose:focus-within {border-color:var(--green); box-shadow:0 0 0 2px #47765818}
+#bot-panel #manager-question {
+  display:block; width:100%; min-height:40px; max-height:120px; margin:0; padding:9px 7px;
+  border:0; background:transparent; color:var(--kb-ink); font:400 15px/1.45 "Segoe UI",Arial,sans-serif;
+  resize:none; outline:0; box-shadow:none; overflow-y:auto;
+}
+#bot-panel #manager-question::placeholder {color:var(--muted-soft); opacity:1}
+#bot-panel .manager-toolbar {display:flex; align-items:flex-start; justify-content:space-between; gap:6px; margin:0; padding:0}
+#bot-panel .manager-modes {flex:1; align-self:center}
+#bot-panel .manager-modes summary {padding:4px 8px; border-radius:8px}
+#bot-panel .manager-modes summary:hover {background:var(--surface)}
+#bot-panel .manager-bars {display:inline-flex; gap:2px; align-items:flex-end; flex:none}
+#bot-panel .manager-bars i {width:3px; height:5px; background:var(--kb-brand); border-radius:3px}
+#bot-panel .manager-bars i:nth-child(2) {height:8px}
+#bot-panel .manager-bars i:nth-child(3) {height:11px}
+#bot-panel .manager-mode-options {padding:5px 7px}
+#bot-panel .manager-mode {display:flex; align-items:center; gap:6px; margin:0 0 5px; font-size:12px}
+#bot-panel .manager-mode input {margin:0; padding:0; width:16px; height:16px; flex:none; accent-color:var(--kb-brand)}
+#bot-panel #manager-disclosure {font-size:12px; line-height:1.4; color:var(--kb-muted)}
+#bot-panel #assistant-plan {
+  align-self:flex-start; min-height:34px; padding:4px 7px; border-color:transparent; background:transparent;
+  font-size:12px; font-weight:600; color:var(--kb-brand);
+}
+#bot-panel #assistant-plan:not(:disabled):hover {background:var(--mint)}
+#bot-panel #assistant-plan-result {
+  margin:9px 0 3px; padding:12px; border:1px solid var(--line); border-radius:14px;
+  background:var(--surface); color:var(--kb-ink);
+}
+#bot-panel .kb-plan-form {display:grid; gap:7px; margin:0; padding:0}
+#bot-panel .kb-plan-form label {font-size:13px; font-weight:650}
+#bot-panel .kb-plan-form textarea {
+  display:block; width:100%; min-width:0; min-height:54px; margin:0; padding:8px 10px;
+  border:1px solid var(--field-line); border-radius:9px; background:var(--paper); color:var(--kb-ink); font:inherit;
+}
+#bot-panel .kb-plan-disclosure, #bot-panel .kb-plan-status {font-size:12px; line-height:1.45; color:var(--kb-muted)}
+#bot-panel .kb-plan-form > div {display:flex; gap:7px; flex-wrap:wrap}
+#bot-panel .kb-plan-form [type=submit], #bot-panel .kb-plan-run {
+  background:var(--green); color:var(--on-green); border-color:var(--green);
+}
+#bot-panel .kb-plan-form [type=submit]:not(:disabled):hover, #bot-panel .kb-plan-run:hover {
+  background:var(--kb-brand); border-color:var(--kb-brand); color:var(--on-green);
+}
+#bot-panel .kb-plan-cancel {background:transparent}
+#bot-panel .kb-plan-run {margin-top:8px}
+#bot-panel #manager-send {
+  flex:none; width:36px; height:36px; min-height:36px; padding:0; border:0; border-radius:50%;
+  background:var(--green) var(--primary-fill); color:var(--on-green);
+}
+#bot-panel #manager-send:not(:disabled):hover {background:var(--green)}
+#bot-panel #manager-send:disabled {background:var(--line); color:var(--muted); opacity:1}
+#bot-panel .manager-caption {align-items:flex-start; margin-top:8px; font-size:11px; line-height:1.4; color:var(--kb-muted)}
+#bot-panel #manager-revision {flex:none; white-space:nowrap}
+#bot-panel #manager-note.error {color:var(--danger)}
+#bot-panel #manager-fallback {margin-top:5px}
+@media (max-width:540px) {
+  #bot-panel #bot-chat-view {padding:8px 12px 12px}
+  #bot-panel #manager-send {width:42px; height:42px; min-height:42px}
+  #bot-panel #manager-question {font-size:16px}
+}
+@media print {
+  #bot-panel[open], #bot-panel::backdrop {display:none!important}
+}
