@@ -1,13 +1,14 @@
 /* Shared KepilDik palette, taken from the sign-in screen. */
 :root {
   color-scheme: light;
-  --bg: #eee3d1;
+  --bg: #fbf8f2;
+  --page-fill: linear-gradient(150deg, #fefcf6, var(--bg) 52%, #f8f5ec);
   --paper: #fffcf5;
-  --surface: #f4efdf;
+  --surface: #faf7ef;
   --ink: #022826;
   --muted: #59685e;
   --muted-soft: #657166;
-  --line: #d8ccba;
+  --line: #dfd7c7;
   --line-strong: #bdb7a4;
   --field-line: #898e7f;
   --green: #006446;

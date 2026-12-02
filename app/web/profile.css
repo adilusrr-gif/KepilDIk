@@ -1,5 +1,5 @@
 :root {
-  color:var(--ink); background:var(--bg); font:16px/1.55 "Segoe UI",Arial,sans-serif;
+  color:var(--ink); background:var(--bg) var(--page-fill) fixed; font:16px/1.55 "Segoe UI",Arial,sans-serif;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}

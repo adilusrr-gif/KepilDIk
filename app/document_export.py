@@ -205,7 +205,7 @@ def public_verify(conn, path, method):
         verification.append(f"<li>{label} — {text}</li>")
     page = """<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Проверка документа · KepilDik.kz</title><link rel="stylesheet" href="/contracts.css"><style>
-body{font:17px/1.5 Arial,sans-serif;color:var(--ink);background:var(--bg);max-width:680px;margin:8vh auto;padding:24px}
+body{font:17px/1.5 Arial,sans-serif;color:var(--ink);background:var(--bg) var(--page-fill) fixed;max-width:680px;margin:8vh auto;padding:24px}
 main{background:var(--paper);padding:clamp(16px,4vw,28px);border:1px solid var(--line);border-radius:16px}
 code{overflow-wrap:anywhere}output{display:block;font-weight:bold}label,input{display:block;margin:.6em 0}input{max-width:100%;color:var(--ink)}
 input:focus-visible{outline:2px solid var(--green);outline-offset:2px}</style>

@@ -174,7 +174,7 @@ class AssistantActions(unittest.TestCase):
         self.assertIn("rgb(0, 100, 70)", submit_style)
         qr = self.buyer.new_page()
         qr.goto(self.origin + buyer.locator("#document-qr").get_attribute("href"))
-        expect(qr.locator("body")).to_have_css("background-color", "rgb(238, 227, 209)")
+        expect(qr.locator("body")).to_have_css("background-color", "rgb(251, 248, 242)")
         expect(qr.locator("main")).to_have_css("background-color", "rgb(255, 252, 245)")
         result = self.buyer.request.get(self.buyer_api + "/document").json()
         self.assertEqual(result["documents"][0]["signatures"], {})

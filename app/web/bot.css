@@ -197,7 +197,7 @@ body.kb-present {padding-bottom:calc(86px + env(safe-area-inset-bottom))}
 #bot-panel .manager-bars i:nth-child(3) {height:11px}
 #bot-panel .manager-mode-options {padding:5px 7px}
 #bot-panel .manager-mode {display:flex; align-items:center; gap:6px; margin:0 0 5px; font-size:12px}
-#bot-panel .manager-mode input {margin:0; width:16px; height:16px; flex:none; accent-color:var(--kb-brand)}
+#bot-panel .manager-mode input {margin:0; padding:0; width:16px; height:16px; flex:none; accent-color:var(--kb-brand)}
 #bot-panel #manager-disclosure {font-size:12px; line-height:1.4; color:var(--kb-muted)}
 #bot-panel #assistant-plan {
   align-self:flex-start; min-height:34px; padding:4px 7px; border-color:transparent; background:transparent;
