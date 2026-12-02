@@ -15,6 +15,7 @@ from urllib.request import Request, urlopen
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from test_manager_api import background_server
+from auth import TERMS_VERSION
 
 
 class RoomRoles(unittest.TestCase):
@@ -40,11 +41,89 @@ class RoomRoles(unittest.TestCase):
             return value, result.headers
 
     def register(self, login):
-        _, headers = self.call("POST", "/api/auth/register", data={"login": login, "password": self.password}, status=201)
+        _, headers = self.call("POST", "/api/auth/register", data=self.credentials(login), status=201)
         cookie = headers["Set-Cookie"]
         self.assertIn("HttpOnly", cookie)
         self.assertIn("SameSite=Strict", cookie)
         return cookie.split(";", 1)[0]
+
+    def credentials(self, login, password=None):
+        return {"login": login, "password": self.password if password is None else password,
+                "accepted_terms_version": TERMS_VERSION}
+
+    def test_terms_required_for_each_authentication_and_first_acceptance_is_preserved(self):
+        creds = self.credentials("demo-terms")
+        without_consent = {name: value for name, value in creds.items() if name != "accepted_terms_version"}
+        with closing(sqlite3.connect(self.db)) as conn:
+            for data in (without_consent, dict(creds, accepted_terms_version="1999-01-01"),
+                         dict(creds, accepted_terms_version=True)):
+                _, headers = self.call("POST", "/api/auth/register", data=data, status=400)
+                self.assertNotIn("Set-Cookie", headers)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0], 0)
+            started = int(time.time())
+            user, _ = self.call("POST", "/api/auth/register", data=creds, status=201)
+            stored = conn.execute("SELECT account_id,version,accepted_at_utc FROM account_terms_acceptances").fetchall()
+            self.assertEqual(len(stored), 1)
+            self.assertEqual(stored[0][:2], (user["id"], TERMS_VERSION))
+            self.assertLessEqual(started, stored[0][2])
+            self.assertLessEqual(stored[0][2], int(time.time()))
+            # Simulate an account from the previous edition, and keep its historic record.
+            with conn:
+                conn.execute("UPDATE account_terms_acceptances SET version='1999-01-01', accepted_at_utc=42")
+            self.call("POST", "/api/auth/login", data=without_consent, status=400)
+            self.call("POST", "/api/auth/login", data=dict(creds, accepted_terms_version="1999-01-01"), status=400)
+            self.call("POST", "/api/auth/login", data=dict(creds, password="incorrect"), status=401)
+            self.assertEqual(conn.execute("SELECT version FROM account_terms_acceptances").fetchall(), [("1999-01-01",)])
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM auth_sessions").fetchone()[0], 1)
+            self.call("POST", "/api/auth/login", data=creds)
+            with conn:
+                conn.execute("UPDATE account_terms_acceptances SET accepted_at_utc=84 WHERE version=?", (TERMS_VERSION,))
+            self.call("POST", "/api/auth/login", data=creds)
+            self.assertEqual(conn.execute(
+                "SELECT version,accepted_at_utc FROM account_terms_acceptances ORDER BY version").fetchall(),
+                [("1999-01-01", 42), (TERMS_VERSION, 84)])
+
+    def test_terms_public_and_version_matches_authentication_form(self):
+        path = "/terms/" + TERMS_VERSION
+        page, _ = self.call("GET", "/")
+        self.assertIn(f'href="{path}"'.encode(), page)
+        self.assertIn(f'value="{TERMS_VERSION}"'.encode(), page)
+        self.assertNotIn(b"__TERMS_VERSION__", page)
+        terms, headers = self.call("GET", path)
+        self.assertTrue(terms)
+        self.assertEqual(headers.get_content_type(), "text/html")
+        self.call("GET", "/terms/1999-01-01", status=404)
+        self.call("GET", "/terms/private", status=404)
+
+    def test_registration_recovers_if_terms_cannot_be_stored(self):
+        with closing(sqlite3.connect(self.db)) as conn, conn:
+            conn.execute("DROP TABLE account_terms_acceptances")
+        creds = self.credentials("terms-retry")
+        _, headers = self.call("POST", "/api/auth/register", data=creds, status=503)
+        self.assertNotIn("Set-Cookie", headers)
+        with closing(sqlite3.connect(self.db)) as conn:
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0], 0)
+            self.assertEqual(conn.execute("SELECT COUNT(*) FROM auth_sessions").fetchone()[0], 0)
+        import server
+        server.initialize(self.db)
+        self.call("POST", "/api/auth/register", data=creds, status=201)
+
+    def test_history_links_survive_reinitialization_and_another_server(self):
+        buyer = self.register("history-buyer")
+        self.call("POST", "/api/rooms", buyer, {}, 201)
+        first, _ = self.call("GET", "/api/contracts", buyer)
+        import server
+        server.initialize(self.db)
+        server.initialize(self.db)
+        with background_server(self.db) as second_origin:
+            old_origin = self.origin
+            try:
+                self.origin = second_origin
+                second, _ = self.call("GET", "/api/contracts", buyer)
+                self.assertEqual(first, second)
+                self.call("GET", "/api" + first["contracts"][0]["url"], buyer)
+            finally:
+                self.origin = old_origin
 
     def test_membership_guards_all_room_surfaces(self):
         self.call("POST", "/api/rooms", data={}, status=401)
@@ -67,13 +146,13 @@ class RoomRoles(unittest.TestCase):
         self.assertIn(b"auth-gate", self.call("GET", urls["customer_url"])[0])
 
     def test_password_login_logout_and_expired_session(self):
-        self.call("POST", "/api/auth/register", data={"login": "demo", "password": "123456789012"}, status=400)
+        self.call("POST", "/api/auth/register", data=self.credentials("demo", "123456789012"), status=400)
         first = self.register("Алия")
-        self.call("POST", "/api/auth/register", data={"login": "АЛИЯ", "password": self.password}, status=409)
+        self.call("POST", "/api/auth/register", data=self.credentials("АЛИЯ"), status=409)
         self.call("POST", "/api/auth/logout", first, {})
         self.call("GET", "/api/auth/me", first, status=401)
-        self.call("POST", "/api/auth/login", data={"login":"алия", "password":"Incorrect"}, status=401)
-        me, headers = self.call("POST", "/api/auth/login", data={"login":"алия", "password":self.password})
+        self.call("POST", "/api/auth/login", data=self.credentials("алия", "Incorrect"), status=401)
+        me, headers = self.call("POST", "/api/auth/login", data=self.credentials("алия"))
         self.assertEqual(me["login"], "Алия")
         token = headers["Set-Cookie"].split(";",1)[0]
         self.assertNotEqual(first, token)
@@ -120,7 +199,7 @@ class RoomRoles(unittest.TestCase):
         # Filling recent slots in the test DB avoids hashing 30 passwords.
         with closing(sqlite3.connect(self.db)) as conn, conn:
             conn.executemany("INSERT INTO auth_attempts VALUES(?,?)", [("127.0.0.1", int(time.time()))]*30)
-        self.call("POST", "/api/auth/login", data={"login": "synthetic", "password": self.password}, status=429)
+        self.call("POST", "/api/auth/login", data=self.credentials("synthetic"), status=429)
 
     def test_explicit_https_proxy_authority_only_and_secure_cookie(self):
         from urllib.parse import urlsplit
@@ -133,7 +212,7 @@ class RoomRoles(unittest.TestCase):
                     return urlopen(request, timeout=5)
                 except HTTPError as failure:
                     return failure
-            creds = {"login": "proxy-user", "password": self.password}
+            creds = self.credentials("proxy-user")
             with through_proxy(public, "http://" + public, data=creds) as denied:
                 self.assertEqual(denied.status, 403)
             with through_proxy("other.example.test", "https://" + public, data=creds,

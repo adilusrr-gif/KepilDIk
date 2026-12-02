@@ -23,6 +23,10 @@ class ConfigError(Exception):
     """Safe to display. Messages must never interpolate unvalidated input."""
 
 
+class MissingConfig(ConfigError):
+    """No cloud key, provider selection, or saved profile was found."""
+
+
 @dataclass(frozen=True)
 class ModelConfig:
     provider: str
@@ -132,8 +136,9 @@ def resolve_config():
         return ModelConfig(provider, _model(provider, model_override), _key(os.environ[KEY_VARS[provider]]))
     missing = (f"Задайте {KEY_VARS[provider]} или сохраните профиль этого провайдера."
                if provider else "На сервере ещё не настроен ключ API для AI-менеджера.")
+    missing_error = ConfigError if provider else MissingConfig
     if os.name != "nt":
-        raise ConfigError(missing)
+        raise missing_error(missing)
     try:
         path = _profile_path()
         profile = json.loads(path.read_text(encoding="utf-8"))
@@ -145,6 +150,6 @@ def resolve_config():
         key = _key(_dpapi(sealed, saved, encrypt=False).decode("ascii"))
         return ModelConfig(saved, model, key)
     except FileNotFoundError:
-        raise ConfigError(missing) from None
+        raise missing_error(missing) from None
     except (KeyError, TypeError, ValueError, OSError):
         raise ConfigError("Не удалось прочитать профиль API. Выполните настройку ключа повторно.") from None

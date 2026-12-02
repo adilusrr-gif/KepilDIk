@@ -5,7 +5,7 @@ import re
 import time
 
 from llm_config import ConfigError, resolve_config
-from manager_provider import ProviderUnavailable, structured_result
+from manager_provider import ProviderUnavailable, cloud_provider_info, structured_result
 
 
 def _object(fields):
@@ -174,6 +174,8 @@ def _generate_preview(conn, row, role, body, error):
 
 
 def workflow_room(conn, row, role, operation_path, method, body, *, error):
+    if method == "GET" and operation_path == "/workflow/provider":
+        return 200, cloud_provider_info()
     if method == "POST" and operation_path == "/workflow/scan":
         from scan_ocr import OcrUnavailable, extract_scan
         try:

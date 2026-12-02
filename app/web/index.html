@@ -206,17 +206,7 @@ summary::-webkit-details-marker{display:none}
 .q-response:empty{display:none}
 @media(max-width:600px){.q-fields{grid-template-columns:1fr}.qualification summary h2{font-size:1.25rem}}
 
-/* ---------- AI manager ---------- */
-.manager{margin:0 0 1.1rem;padding:0;background:var(--green-100);border:1px solid #C9DABE;border-radius:var(--radius-md);overflow:hidden}
-.manager>summary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.85rem;padding:1rem 1.2rem}
-.manager summary h2{font-size:1.4rem;color:var(--ink)}
-.manager-mark{display:grid;place-items:center;width:40px;height:40px;color:#fff;background:var(--green-700);border-radius:10px;flex:none}
-.manager-mark .icon{width:20px;height:20px}
-.manager-heading{display:grid;gap:.2rem;min-width:0}
-.manager-heading small{font-size:.86rem;font-weight:400;color:var(--muted);overflow-wrap:anywhere}
-.manager-toggle{display:flex;align-items:center;gap:.4rem;color:var(--green-700);font-size:.86rem;font-weight:650}
-.manager[open] .when-closed,.manager:not([open]) .when-open{display:none}
-.manager-body{padding:1.15rem 1.2rem 1.3rem;border-top:1px solid #C9DABE;background:var(--paper)}
+/* ---------- Room conversation ---------- */
 .manager-body h3{font-size:.95rem}
 .manager-steps{margin:.5rem 0 1.1rem;padding-left:1.3rem;overflow-wrap:anywhere}
 .manager-history{display:grid;gap:.8rem;list-style:none;padding:0;margin:.5rem 0 .9rem;max-height:23rem;overflow:auto;overscroll-behavior:contain}
@@ -231,13 +221,6 @@ summary::-webkit-details-marker{display:none}
 .manager-mode{display:flex;align-items:center;gap:.5rem;margin:.7rem 0 .25rem;font-size:.87rem}
 .manager-mode input{margin:0;padding:0;width:1.05rem;height:1.05rem}
 .manager-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.65rem}
-@media(max-width:600px){
-  .manager>summary{padding:.85rem;gap:.6rem}
-  .manager-mark{width:34px;height:34px}
-  .manager summary h2{font-size:1.2rem}
-  .manager-toggle{font-size:.78rem}
-  .manager-body{padding:.9rem}
-}
 
 /* ---------- Responsive ---------- */
 @media(max-width:850px){
@@ -269,7 +252,6 @@ summary::-webkit-details-marker{display:none}
 
 /* ---------- Print ---------- */
 @media print{
-  .manager{display:none!important}
   @page{margin:17mm;size:auto}
   body{background:#fff;font:11pt/1.4 Georgia,serif;color:#000}
   .wrap{width:100%}
@@ -283,9 +265,10 @@ summary::-webkit-details-marker{display:none}
   .doc-row h3{color:#333}
 }
 </style>
+<link rel="stylesheet" href="/contracts.css">
 </head>
 <body>
-<header class="bar"><div class="wrap"><a href="/" class="brand"><img class="mark" src="/logo-mark.png" alt="" width="34" height="34">KepilDik.kz</a><span class="role-tag"><i class="dot" aria-hidden="true"></i><span id="top-label">Согласование работ</span></span></div></header>
+<header class="bar"><div class="wrap"><a href="/welcome" class="brand" aria-label="KepilDik.kz — на стартовую страницу"><img class="mark" src="/logo-mark.png" alt="" width="34" height="34">KepilDik.kz</a><span class="role-tag"><i class="dot" aria-hidden="true"></i><span id="top-label">Согласование работ</span></span></div></header>
 <main class="wrap">
 <div id="home" hidden>
   <section class="landing">
@@ -300,6 +283,18 @@ summary::-webkit-details-marker{display:none}
     </div>
     <div class="preview"><article class="sheet"><div class="sheet-heading"><span>Пример условий</span><span class="pill">Черновик</span></div><h2>Карточки товаров для каталога</h2><div class="sample-row"><span>Объём</span><strong>6 карточек</strong></div><div class="sample-row"><span>Ставка</span><strong>10 000 ₸ / шт.</strong></div><div class="sample-row"><span>Приёмка</span><strong>PNG 1200×1200<br>и исходник Figma</strong></div><div class="sample-row sample-total"><span>Сумма</span><strong class="price">60 000 ₸</strong></div></article></div>
   </section>
+  <section class="contract-history" aria-labelledby="history-title" id="contract-history">
+    <header class="archive-heading"><div><span class="archive-eyebrow">ВАШ ЛИЧНЫЙ АРХИВ</span><h2 id="history-title">История договоров</h2><p>Договорённости собраны. Продолжайте с того места, где остановились.</p></div><span id="history-count">—</span></header>
+    <div class="folder-stage" id="folder-stage">
+      <div class="archive-glow" aria-hidden="true"></div>
+      <div class="folder-object" aria-hidden="true"><div class="folder-back"></div><div class="folder-paper paper-one"></div><div class="folder-paper paper-two"></div><div class="folder-cover"><span class="folder-label">ЛИЧНОЕ ДЕЛО</span><strong>ДОГОВОРЫ</strong><span class="folder-subtitle">Условия · Решения · Результат</span><span class="folder-wordmark">KepilDik</span></div><span class="folder-spine"></span><span class="folder-clip"></span></div>
+      <button id="history-toggle" class="folder-toggle" type="button" aria-expanded="false" aria-controls="history-content">Открыть папку <span aria-hidden="true">↗</span></button>
+      <div id="history-content" class="history-content" hidden>
+        <div class="archive-toolbar"><label>Найти договор<input id="history-search" type="search" placeholder="Название или номер" maxlength="200"></label><label>Статус<select id="history-filter"><option value="all">Все договоры</option><option value="draft">На согласовании</option><option value="agreed">Согласованы</option></select></label><button id="history-refresh" type="button">Обновить ↻</button></div>
+        <p id="history-message" role="status"></p><div id="history-list" class="history-list"></div>
+      </div>
+    </div>
+  </section>
   <section class="how">
     <h2 class="section-title">Как проходит согласование</h2>
     <p class="section-sub">От допуска исполнителя до согласованной редакции, готовой для подписания ЭЦП.</p>
@@ -312,28 +307,26 @@ summary::-webkit-details-marker{display:none}
   <section class="invites" id="invites" hidden tabindex="-1"><h2>Приглашения в комнату</h2><p class="muted">Откройте свою комнату и передайте приглашение исполнителю. Для принятия приглашения он входит в отдельный аккаунт.</p><div id="invite-grid" class="invite-grid"></div><p id="copy-notice" role="status" class="message"></p></section>
 </div>
 <section class="room" id="room" hidden>
-  <header class="room-head"><div><div class="kicker">Комната согласования</div><h1>Условия работ</h1><p class="muted" id="room-subtitle">Загружаем предложения сторон…</p></div><span id="room-status" class="pill" hidden></span></header>
+  <a class="room-back" id="room-back" href="/#contract-history"><span aria-hidden="true">←</span> К договорам</a>
+  <header class="room-head"><div><div class="kicker">Комната согласования</div><h1 id="room-title">Условия работ</h1><p class="muted" id="room-subtitle">Загружаем предложения сторон…</p></div><span id="room-status" class="pill" hidden></span></header>
   <ol class="stepper" id="stepper" aria-label="Этапы согласования" hidden></ol>
   <p id="connection" class="offline" role="status"></p>
-  <details id="manager" class="manager card" hidden>
-    <summary><span class="manager-mark" aria-hidden="true"><span class="icon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2Z"/></svg></span></span>
-      <div class="manager-heading"><h2>AI-менеджер договора</h2><small id="manager-summary">Загрузка состояния договора…</small></div>
-      <span aria-hidden="true" class="manager-toggle"><span class="when-closed">Открыть</span><span class="when-open">Свернуть</span><span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></span>
-    </summary>
-    <div class="manager-body">
+  <template id="room-chat-template">
+    <section class="manager-body" id="manager" aria-label="Чат по договору">
+      <p class="micro muted" id="manager-summary">Загрузка состояния договора…</p>
       <h3 id="manager-role-guide">Ваш следующий шаг</h3><ol id="manager-steps" class="manager-steps"></ol>
       <h3>История комнаты</h3><p class="muted micro" id="manager-empty">Здесь появятся вопросы и ответы, общие для обеих сторон.</p>
       <ol id="manager-history" class="manager-history" aria-label="Вопросы и ответы"></ol>
       <form id="manager-form" class="manager-compose">
-        <label>Ваш вопрос менеджеру<textarea id="manager-question" rows="2" maxlength="1200" required placeholder="Что ещё нужно согласовать перед стартом работ?"></textarea></label>
+        <label>Ваш вопрос по договору<textarea id="manager-question" rows="2" maxlength="1200" required placeholder="Какую сумму предложила каждая сторона?" aria-describedby="manager-disclosure"></textarea></label>
         <div id="manager-prompts" class="manager-prompts" aria-label="Примеры вопросов"></div>
-        <label class="manager-mode" id="manager-ai-option" hidden><input type="checkbox" id="manager-use-ai"> <span id="manager-provider-label">Спросить через API</span></label>
+        <label class="manager-mode" id="manager-ai-option" hidden><input type="checkbox" id="manager-use-ai" aria-describedby="manager-disclosure"> <span id="manager-provider-label">Спросить ИИ</span></label>
         <p id="manager-disclosure" class="micro muted">Ответ по правилам комнаты. Вопрос и ответ увидят оба участника.</p>
         <div class="manager-controls"><button id="manager-send" class="primary" type="submit" disabled>Задать вопрос</button><button id="manager-fallback" type="button" hidden>Ответить по правилам</button><span id="manager-revision" class="muted micro"></span></div>
         <p id="manager-note" class="message" role="status"></p>
       </form>
-    </div>
-  </details>
+    </section>
+  </template>
   <details id="qualification" class="qualification card" hidden open><summary><span class="title-group"><h2>Допуск к заказу</h2><span id="q-status" class="pill"></span></span><span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></summary>
     <div class="q-body"><p class="muted micro">Заказчик выдаёт допуск для этой комнаты по сведениям и документу исполнителя.</p>
       <div id="q-read"></div><a class="q-file" id="q-download" hidden></a><p id="q-response" class="q-response word"></p>
@@ -426,14 +419,19 @@ async function api(url, method = "GET", body) {
 }
 function inviteCard(role, path) {
   const card = el("article", null, "card");
-  const heading = el("h3", titleByRole[role]);
+  const heading = el("h3", role === "customer" ? "Ваша комната" : "Для исполнителя");
   const link = new URL(path, location.origin);
-  if (link.origin !== location.origin || !link.pathname.startsWith("/room/")) throw new Error("Получена некорректная ссылка приглашения.");
+  if (link.origin !== location.origin || !/^\/room\/[A-Za-z0-9_-]{43}$/.test(link.pathname) || link.search || link.hash) {
+    throw new Error("Получена некорректная ссылка приглашения.");
+  }
   const input = el("input", null, "invite-url");
   input.value = link.href; input.readOnly = true; input.setAttribute("aria-label", "Ссылка для роли «" + titleByRole[role] + "»");
   const actions = el("div", null, "actions");
-  const open = el("a", "Открыть →", "btn primary small");
-  open.href = path; open.target = "_blank"; open.rel = "noopener noreferrer";
+  if (role === "customer") {
+    const open = el("a", "Войти в комнату", "btn primary small");
+    open.href = link.pathname;
+    actions.append(open);
+  }
   const copy = el("button", "Скопировать", "small");
   copy.type = "button";
   copy.onclick = async () => {
@@ -443,18 +441,20 @@ function inviteCard(role, path) {
       note("copy-notice", "Ссылка для роли «" + titleByRole[role] + "» скопирована.");
     } catch { input.focus(); input.select(); note("copy-notice", "Ссылка выделена. Скопируйте её через меню браузера или Ctrl+C."); }
   };
-  actions.append(open, copy); card.append(heading, input, actions); return card;
+  actions.append(copy); card.append(heading, input, actions); return card;
 }
 $("create").onclick = async () => {
+  if ($("create").disabled) return;
   $("create").disabled = true;
   note("home-notice", "Создаём комнату…");
   try {
     const room = await api("/api/rooms", "POST", {});
     $("invite-grid").replaceChildren(inviteCard("customer", room.customer_url), inviteCard("contractor", room.contractor_url));
     $("invites").hidden = false;
+    document.dispatchEvent(new Event("contracts-changed"));
     $("create").textContent = "Комната создана";
     note("home-notice", "Обе ссылки готовы.");
-    $("invites").focus();
+    if (!$("room-content").hidden) $("invites").focus();
   } catch (error) { $("create").disabled = false; note("home-notice", error.message, true); }
 };
 const isRoom = location.pathname.startsWith("/room/");
@@ -647,7 +647,8 @@ function drawState(data, resetForm = false) {
   } else if (dirty && baseVersion !== data.version) blocked = true;
   $("workspace").hidden = false; $("room-status").hidden = false;
   $("top-label").textContent = "Вы — " + titleByRole[data.role].toLowerCase();
-  $("room-subtitle").textContent = "Вы вошли как " + titleByRole[data.role].toLowerCase() + ".";
+  $("room-title").textContent = data[data.role].subject || data[other].subject || "Новый договор";
+  $("room-subtitle").textContent = "Вы — " + titleByRole[data.role].toLowerCase() + " · Редакция " + data.version;
   $("room-status").textContent = data.status === "agreed" ? "Согласовано обеими сторонами" : "Идёт согласование";
   $("other-title").textContent = "Предложение " + (other === "customer" ? "заказчика" : "исполнителя");
   $("document-version").textContent = "Общая версия " + data.version;
@@ -706,7 +707,53 @@ if (isRoom) {
   $("room").hidden = false; setupBuilder(); refresh();
   setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 2200);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
-} else $("home").hidden = false;
+} else {
+  $("home").hidden = false;
+  document.addEventListener("DOMContentLoaded", setupFolders);
+}
+
+function setupFolders() {
+  const folders = [$("room-toggle"), $("history-toggle")].map(button => ({
+    button,
+    stage: button.closest(".folder-stage"),
+    section: button.closest(".workspace-module"),
+    content: $(button.getAttribute("aria-controls")),
+    label: button.querySelector(".folder-action"),
+  }));
+
+  function showFolder() {
+    for (const {button, stage, section, content, label} of folders) {
+      const open = location.hash === "#" + section.id;
+      const wasOpen = button.getAttribute("aria-expanded") === "true";
+      content.hidden = !open;
+      button.setAttribute("aria-expanded", String(open));
+      label.textContent = open ? button.dataset.closeLabel : button.dataset.openLabel;
+      stage.classList.toggle("folder-is-open", open);
+      section.classList.toggle("is-open", open);
+      if (open && !wasOpen && section.id === "contract-history") {
+        document.dispatchEvent(new Event("archive-opened"));
+      }
+    }
+  }
+
+  function navigate(id) {
+    const address = location.pathname + location.search + (id ? "#" + id : "");
+    history.pushState(null, "", address);
+    showFolder();
+  }
+
+  for (const {button, section} of folders) {
+    button.addEventListener("click", () => navigate(button.getAttribute("aria-expanded") === "true" ? "" : section.id));
+    section.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || button.getAttribute("aria-expanded") !== "true") return;
+      event.preventDefault();
+      navigate("");
+      button.focus();
+    });
+  }
+  window.addEventListener("hashchange", showFolder);
+  showFolder();
+}
 </script>
 <script>
 "use strict";
@@ -743,5 +790,6 @@ if (isRoom) {
 <script src="/workflow.js"></script>
 <script src="/document.js"></script>
 <script src="/auth.js" defer></script>
+<script src="/contracts.js" defer></script>
 </body>
 </html>

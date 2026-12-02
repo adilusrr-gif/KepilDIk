@@ -119,7 +119,11 @@
       return;
     }
     if (!video.hasAttribute("src")) video.src = video.dataset.src;
-    video.play().catch(() => {});
+    video.play().catch(error => {
+      if (error.name === "NotAllowedError" && !gate.hidden && !document.hidden && !motionPreference.matches) {
+        motionPaused = true; motionButton.hidden = false; motionButton.textContent = "Включить фон";
+      }
+    });
   }
   video.addEventListener("playing", () => {
     if (gate.hidden || document.hidden || motionPreference.matches) { updateVideo(); return; }
@@ -146,6 +150,7 @@
   }
   function setMode(mode) {
     register = mode === "register";
+    form.elements.accepted_terms_version.checked = false;
     byId("auth-error").textContent = "";
     byId("mode-register").setAttribute("aria-pressed", String(register));
     byId("mode-login").setAttribute("aria-pressed", String(!register));
@@ -177,11 +182,36 @@
   form.addEventListener("input", () => { checkConfirmation(); byId("auth-error").textContent = ""; });
   if (welcome) {
     const slides = [
-      ["ЗНАКОМСТВО", "Сначала — доверие.", "Исполнитель описывает опыт и показывает образец. Заказчик проверяет сведения и решает вопрос допуска к конкретному заказу.", "Начать работу без проверки подходящего опыта. Допуск не гарантирует качество.", "#f8dcd6", "m147 117 11 11 22-24"],
-      ["УСЛОВИЯ", "Одна задача. Ясная цена.", "Зафиксируйте объём, ставку и критерии приёмки. Сервис посчитает сумму и покажет расхождения предложений.", "Разные ожидания по объёму, стоимости и результату работы.", "#eef4d4", "m148 111 10 10m0-10-10 10m23-10h10m-10 10h10"],
-      ["AI-МЕНЕДЖЕР", "Обсудить. Уточнить. Решить.", "AI помогает разобрать условия и сформулировать вопросы в общей переписке. При недоступности модели можно выбрать подсказки по правилам.", "Пропущенные вопросы. AI может ошибаться — проверяйте его предложения.", "#ffe6d1", "M148 110h29m-29 10h20"],
-      ["ДОКУМЕНТЫ", "Из документа — в условия.", "Распознайте документ, сверьте текст и выберите сведения для передачи AI. Проект предмета и условий можно дополнить вручную.", "Ошибки переноса данных. Распознавание и предложения требуют вашей проверки.", "#e2e8fa", "M151 104h23v26h-23z m5 8h12m-12 8h8"],
-      ["ПОДТВЕРЖДЕНИЕ", "Одна редакция. Две стороны.", "Оба участника подтверждают условия. Затем можно выпустить PDF с QR и отдельно подписать его ЭЦП. Правки сбрасывают прежние подтверждения.", "Работа по разным редакциям. QR проверяет связь с редакцией, а не полномочия подписанта.", "#f3e2ed", "m147 117 11 11 22-24"]
+      {
+        label: "Допуск", title: "Сначала — доверие.", photo: "qualification",
+        alt: "Исполнитель показывает заказчице образец материала и чертёж.",
+        description: "Исполнитель описывает опыт и показывает образец. Заказчик проверяет сведения и решает вопрос допуска к конкретному заказу.",
+        risk: "Начать работу без проверки подходящего опыта. Допуск не гарантирует качество."
+      },
+      {
+        label: "Условия", title: "Одна задача. Ясная цена.", photo: "scope",
+        alt: "Инженер сверяет размеры на чертеже перед расчётом сметы.",
+        description: "Зафиксируйте объём, ставку и критерии приёмки. Сервис посчитает сумму и покажет расхождения предложений.",
+        risk: "Разные ожидания по объёму, стоимости и результату работы."
+      },
+      {
+        label: "AI-менеджер", title: "Обсудить. Уточнить. Решить.", photo: "manager",
+        alt: "Руководитель проекта обсуждает с коллегой условия за ноутбуком.",
+        description: "AI помогает разобрать условия и сформулировать вопросы в общей переписке. При недоступности модели можно выбрать подсказки по правилам.",
+        risk: "Пропущенные вопросы. AI может ошибаться — проверяйте его предложения."
+      },
+      {
+        label: "Документы", title: "Из документа — в условия.", photo: "scan",
+        alt: "Специалист фотографирует бумажную спецификацию смартфоном.",
+        description: "Распознайте документ, сверьте текст и выберите сведения для передачи AI. Проект предмета и условий можно дополнить вручную.",
+        risk: "Ошибки переноса данных. Распознавание и предложения требуют вашей проверки."
+      },
+      {
+        label: "Подтверждение", title: "Одна редакция. Две стороны.", photo: "approval",
+        alt: "Два участника проекта вместе проверяют окончательную редакцию документа.",
+        description: "Оба участника подтверждают условия. Затем можно выпустить PDF с QR и отдельно подписать его ЭЦП. Правки сбрасывают прежние подтверждения.",
+        risk: "Работа по разным редакциям. QR проверяет связь с редакцией, а не полномочия подписанта."
+      }
     ];
     let current = 0, paused = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let timer;
@@ -205,17 +235,23 @@
       byId("intro-pause").textContent = paused ? "Продолжить" : "Пауза";
       if (!paused && !welcome.hidden && !document.hidden) timer = setTimeout(() => show(current + 1), 10000);
     }
+    function showPhoto() {
+      if (welcome.hidden) return;
+      const photo = byId("intro-photo");
+      photo.alt = slides[current].alt;
+      const url = "/media/welcome/" + slides[current].photo + ".webp";
+      if (photo.getAttribute("src") !== url) photo.setAttribute("src", url);
+    }
     function show(index) {
       current = (index + slides.length) % slides.length;
       stopSpeech();
-      const [category, title, description, risk, color, symbol] = slides[current];
-      byId("intro-category").textContent = category;
+      const {label, title, description, risk} = slides[current];
+      byId("intro-category").textContent = label;
       byId("intro-title").textContent = title;
       byId("intro-description").textContent = description;
       byId("intro-risk").textContent = risk;
       byId("intro-count").textContent = `${current + 1} / ${slides.length}`;
-      byId("intro-card").style.setProperty("--card-color", color);
-      byId("intro-symbol").setAttribute("d", symbol);
+      showPhoto();
       [...byId("intro-progress").children].forEach((button, i) => {
         if (i === current) button.setAttribute("aria-current", "step");
         else button.removeAttribute("aria-current");
@@ -225,15 +261,23 @@
     slides.forEach((slide, i) => {
       const button = document.createElement("button");
       button.type = "button";
-      button.setAttribute("aria-label", `${i + 1}. ${slide[1]}`);
+      button.textContent = slide.label;
+      button.setAttribute("aria-label", `Шаг ${i + 1}. ${slide.label}`);
       button.onclick = () => {paused = true; show(i);};
       byId("intro-progress").append(button);
     });
     const roomLink = location.pathname.startsWith("/room/");
+    const landing = location.pathname === "/welcome";
+    const accountLanding = landing && document.body.hasAttribute("data-account-landing");
+    if (landing) document.title = "KepilDik.kz — Стартовая страница";
+    if (accountLanding) {
+      byId("intro-skip").textContent = "В личный кабинет ↗";
+      byId("intro-start").textContent = "Перейти в кабинет ↗";
+    }
     let opener = byId("intro-skip");
     function displayScreen(focus = false) {
       const mode = location.hash.slice(1);
-      const signingIn = mode === "login" || mode === "register" || (roomLink && mode !== "intro");
+      const signingIn = !landing && (mode === "login" || mode === "register" || (roomLink && mode !== "intro"));
       const wasInForm = !gate.hidden;
       welcome.hidden = signingIn; gate.hidden = !signingIn;
       if (signingIn) {
@@ -241,13 +285,17 @@
         setMode(mode === "register" ? mode : "login");
         if (focus && !wasInForm) byId("auth-title").focus({preventScroll: true});
       } else {
-        form.reset(); maskPassword(); schedule();
+        form.reset(); maskPassword(); showPhoto(); schedule();
         if (focus) opener.focus({preventScroll: true});
       }
       updateVideo();
     }
     function navigate(mode) {
       if (submitting) return;
+      if (landing && (mode === "login" || mode === "register")) {
+        location.assign(accountLanding ? "/" : "/#" + mode);
+        return;
+      }
       if (location.hash !== "#" + mode) history.pushState(null, "", "#" + mode);
       displayScreen(true);
     }
@@ -312,9 +360,15 @@
     if (!form.reportValidity()) return;
     submitting = true; byId("submit").disabled = true;
     try {
-      await api("/api/auth/" + (register ? "register" : "login"),
-        {login:form.elements.login.value,password:form.elements.password.value});
-      history.replaceState(null, "", location.pathname + location.search);
+      const terms = form.elements.accepted_terms_version;
+      await api("/api/auth/" + (register ? "register" : "login"), {
+        login: form.elements.login.value,
+        password: form.elements.password.value,
+        accepted_terms_version: terms.checked ? terms.value : null
+      });
+      const destination = new URL(location.href);
+      destination.hash = "";
+      history.replaceState(null, "", destination);
       location.reload();
     } catch(error) {message(error); submitting = false; byId("submit").disabled = false;}
   };

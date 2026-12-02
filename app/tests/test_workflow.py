@@ -85,6 +85,9 @@ class ContractPreparation(unittest.TestCase):
         accounts.accept(urls)
         buyer = "/api" + urls["customer_url"]
         state = request(buyer)
+        unavailable = {"available": False, "id": None, "label": "", "reason": "Нет облачного ключа."}
+        with patch.object(workflow, "cloud_provider_info", return_value=unavailable):
+            self.assertEqual(request(buyer + "/workflow/provider"), unavailable)
         payload = dict(version=state["version"], source=SOURCE, provider="openai", request_id="test-preview-0123")
         config = SimpleNamespace(provider="openai", model="test")
         with patch.object(workflow, "resolve_config", return_value=config), patch.object(workflow, "structured_result", return_value=fixture()) as call:

@@ -11,6 +11,7 @@ import secrets
 import sqlite3
 import time
 from contextlib import closing
+from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import quote, urlsplit
@@ -24,6 +25,16 @@ from manager_provider import ProviderUnavailable, provider_info, provider_sessio
 
 WEB = Path(__file__).resolve().parent / "web" / "index.html"
 AUTH_VIDEOS = {"/media/auth-background.mp4": "video/mp4", "/media/auth-background.webm": "video/webm"}
+STATIC_MEDIA = {
+    **AUTH_VIDEOS,
+    "/media/kepildik-bot.webm": "video/webm",
+    "/media/kepildik-bot-poster.webp": "image/webp",
+    **{f"/media/welcome/{step}.webp": "image/webp"
+       for step in ("qualification", "scope", "manager", "scan", "approval")},
+}
+BOT_ASSETS = b'<link rel="stylesheet" href="/bot.css"><script defer src="/bot.js"></script>'
+
+
 TOKEN = r"[A-Za-z0-9_-]{43}"
 ROLES = ("customer", "contractor")
 MAX_BODY = 256 * 1024
@@ -44,8 +55,13 @@ def digest(token):
     return hashlib.sha256(token.encode("ascii")).hexdigest()
 
 
+def account_page(page, user):
+    """Mount the assistant in HTML served to an authenticated account."""
+    return page.replace(b"<title>", BOT_ASSETS + b"<title>", 1) if user is not None else page
+
+
 def auth_page():
-    page = WEB.with_name("auth.html").read_bytes()
+    page = WEB.with_name("auth.html").read_bytes().replace(b"__TERMS_VERSION__", auth.TERMS_VERSION.encode("ascii"))
     for url in AUTH_VIDEOS:
         if (WEB.parent / url[1:]).is_file():
             return page.replace(b"data-optional-background", f'data-src="{url}"'.encode("ascii"), 1)
@@ -113,6 +129,9 @@ def initialize(database):
         init_documents(conn)
         with conn:
             conn.execute("BEGIN IMMEDIATE")
+            member_columns = {column[1] for column in conn.execute("PRAGMA table_info(room_members)")}
+            if "due_date" not in member_columns:
+                conn.execute("ALTER TABLE room_members ADD COLUMN due_date TEXT")
             columns = {column[1] for column in conn.execute("PRAGMA table_info(rooms)")}
             if "qualification" not in columns:
                 conn.execute("ALTER TABLE rooms ADD COLUMN qualification TEXT")
@@ -132,6 +151,40 @@ def short_text(value, maximum):
     except UnicodeEncodeError:
         raise RequestError(400, "Поле содержит некорректные символы.") from None
     return value.strip()
+
+
+def reminder_date(body):
+    if set(body) != {"due_date"}:
+        raise RequestError(400, "Передайте дату напоминания или null для удаления.")
+    value = body["due_date"]
+    if value is None:
+        return None
+    try:
+        if date.fromisoformat(value).isoformat() == value:
+            return value
+    except (TypeError, ValueError):
+        pass
+    raise RequestError(400, "Укажите существующую календарную дату в формате ГГГГ-ММ-ДД.")
+
+
+def account_reminders(conn, user_id):
+    rows = conn.execute("""
+        SELECT m.room_id, m.due_date, m.role, l.token,
+               json_extract(r.customer, '$.subject') AS customer_subject,
+               json_extract(r.contractor, '$.subject') AS contractor_subject
+        FROM room_members m
+        JOIN rooms r ON r.id=m.room_id
+        JOIN account_room_links l ON l.room_id=m.room_id AND l.role=m.role
+        WHERE m.user_id=? AND m.due_date IS NOT NULL
+        ORDER BY m.due_date, m.room_id
+        """, (user_id,))
+    reminders = []
+    for row in rows:
+        own = row[row["role"] + "_subject"]
+        title = own or row["customer_subject"] or row["contractor_subject"] or "Новый договор"
+        reminders.append({"room_id": row["room_id"], "title": title, "url": "/room/" + row["token"],
+                          "due_date": row["due_date"]})
+    return {"reminders": reminders}
 
 
 def check_form(form):
@@ -214,6 +267,9 @@ def room_for_token(conn, token):
     key = digest(token)
     row = conn.execute("SELECT * FROM rooms WHERE customer_key=? OR contractor_key=?", (key, key)).fetchone()
     if row is None:
+        link = conn.execute("SELECT room_id,role FROM account_room_links WHERE token=?", (token,)).fetchone()
+        if link:
+            return conn.execute("SELECT * FROM rooms WHERE id=?", (link["room_id"],)).fetchone(), link["role"]
         raise RequestError(404, "Комната не найдена. Проверьте ссылку для входа.")
     role = "customer" if row["customer_key"] == key else "contractor"
     return row, role
@@ -280,8 +336,8 @@ def manager_question(body):
     question = short_text(body["question"], 1200)
     if not question:
         raise RequestError(400, "Введите вопрос менеджеру.")
-    if body["use_ai"] and body.get("provider") not in ("openai", "anthropic", "gemini"):
-        raise RequestError(409, "Обновите страницу и выберите облачный API для отправки вопроса.")
+    if body["use_ai"] and body.get("provider") not in ("ollama", "openai", "anthropic", "gemini"):
+        raise RequestError(409, "Обновите чат и проверьте, какая модель ответит на вопрос.")
     if not body["use_ai"] and body.get("provider") is not None:
         raise RequestError(400, "Для ответа по правилам выбор API не требуется.")
     return question, ("ai" if body["use_ai"] else "rules")
@@ -394,11 +450,11 @@ class Handler(BaseHTTPRequestHandler):
         if getattr(self, "response_cookie", None) is not None:
             self.send_header("Set-Cookie", self.response_cookie)
 
-    def stream_auth_background(self, url):
+    def stream_media(self, url):
         try:
             source = (WEB.parent / url[1:]).open("rb")
         except (FileNotFoundError, IsADirectoryError, PermissionError):
-            raise RequestError(404, "Фоновый ролик недоступен.") from None
+            raise RequestError(404, "Медиафайл недоступен.") from None
         with source:
             size = os.fstat(source.fileno()).st_size
             start, end, status = 0, size - 1, 200
@@ -410,13 +466,13 @@ class Handler(BaseHTTPRequestHandler):
                     start = int(first) if first else max(0, size - int(last))
                     end = min(int(last), size - 1) if first and last else size - 1
                 if not match or not any(match.groups()) or start > end:
-                    self.begin_reply(416, AUTH_VIDEOS[url], 0)
+                    self.begin_reply(416, STATIC_MEDIA[url], 0)
                     self.send_header("Content-Range", f"bytes */{size}")
                     self.end_headers()
                     return
                 status = 206
             length = end - start + 1
-            self.begin_reply(status, AUTH_VIDEOS[url], length)
+            self.begin_reply(status, STATIC_MEDIA[url], length)
             self.send_header("Accept-Ranges", "bytes")
             if status == 206:
                 self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
@@ -432,7 +488,7 @@ class Handler(BaseHTTPRequestHandler):
                     self.wfile.write(chunk)
                     length -= len(chunk)
             except ConnectionError:
-                # Browsers cancel a stream when seeking or leaving the auth screen.
+                # Browsers cancel a stream when seeking or leaving the page.
                 pass
 
     def parse_body(self, maximum):
@@ -493,18 +549,20 @@ class Handler(BaseHTTPRequestHandler):
             raise RequestError(403, "Откройте комнату по ссылке этого сервера.")
         path = urlsplit(self.path).path
         method = self.command
-        if method in ("GET", "HEAD") and path in AUTH_VIDEOS:
-            self.stream_auth_background(path)
+        if method in ("GET", "HEAD") and path in STATIC_MEDIA:
+            self.stream_media(path)
             return
-        if method == "HEAD":
+        if method == "HEAD" and not path.startswith("/terms/"):
             raise RequestError(404, "Адрес не найден.")
-        if method == "GET" and path in ("/brief-builder.js", "/manager.js", "/auth.js", "/workflow.js", "/document.js"):
+        if method == "GET" and path in ("/brief-builder.js", "/manager.js", "/auth.js", "/workflow.js", "/document.js", "/contracts.js", "/bot.js"):
             return 200, WEB.with_name(path[1:]).read_bytes(), "text/javascript; charset=utf-8"
         if method == "GET" and path in {f"/audio/intro-{i}.mp3" for i in range(1, 6)}:
             audio = WEB.parent / "audio" / path.rsplit("/", 1)[1]
             if not audio.is_file():
                 raise RequestError(404, "Озвучка недоступна.")
             return 200, audio.read_bytes(), "audio/mpeg"
+        if method == "GET" and path in ("/contracts.css", "/bot.css"):
+            return 200, WEB.with_name(path[1:]).read_bytes(), "text/css; charset=utf-8"
         if method == "GET" and path == "/auth.css":
             return 200, WEB.with_name("auth.css").read_bytes(), "text/css; charset=utf-8"
         if method == "GET" and path in ("/logo-mark.png", "/favicon.ico"):
@@ -519,19 +577,55 @@ class Handler(BaseHTTPRequestHandler):
         cookie = self.headers.get("Cookie")
         with closing(sqlite3.connect(self.server.database, timeout=5)) as conn, conn:
             conn.row_factory = sqlite3.Row
+            user = auth.current_user(conn, cookie)
+            if method == "GET" and path == "/welcome":
+                page = auth_page()
+                if user is not None:
+                    page = page.replace(b"<body>", b"<body data-account-landing>", 1)
+                return 200, account_page(page, user), "text/html; charset=utf-8"
+            if method in ("GET", "HEAD") and path.startswith("/terms/"):
+                edition = re.fullmatch(r"/terms/([0-9]{4}-[0-9]{2}-[0-9]{2})", path)
+                if edition:
+                    try:
+                        page = WEB.with_name(f"terms-{edition[1]}.html").read_bytes()
+                    except FileNotFoundError:
+                        pass
+                    else:
+                        return 200, account_page(page, user), "text/html; charset=utf-8"
+                raise RequestError(404, "Редакция условий платформы не найдена.")
             if method == "GET" and path.startswith("/verify/"):
                 from document_export import public_verify
-                return public_verify(conn, path, method)
-            user = auth.current_user(conn, cookie)
+                status, page, mime = public_verify(conn, path, method)
+                return status, account_page(page, user), mime
             if path.startswith("/api/auth/"):
                 return self.auth_route(conn, path, method, cookie, user)
+            if method == "GET" and path == "/api/reminders":
+                if user is None:
+                    raise RequestError(401, "Войдите в аккаунт для просмотра напоминаний.")
+                return 200, account_reminders(conn, user["id"])
+            if path == "/api/contracts" and method == "GET":
+                if user is None:
+                    raise RequestError(401, "Войдите в аккаунт для просмотра истории.")
+                rows = conn.execute("""SELECT r.*, m.role, l.token FROM rooms r
+                    JOIN room_members m ON m.room_id=r.id
+                    JOIN account_room_links l ON l.room_id=r.id AND l.role=m.role
+                    WHERE m.user_id=? ORDER BY r.id DESC""", (user["id"],)).fetchall()
+                contracts = []
+                for row in rows:
+                    view = state(row, row["role"])
+                    own = view[row["role"]]
+                    peer = view["contractor" if row["role"] == "customer" else "customer"]
+                    contracts.append({"id": row["id"], "subject": own["subject"] or peer["subject"] or "Новый договор",
+                        "role": row["role"], "version": view["version"], "status": view["status"],
+                        "total": view["draft"].get("amount"), "url": "/room/" + row["token"]})
+                return 200, {"contracts": contracts}
             room_page = re.fullmatch(rf"/room/({TOKEN})", path)
             if method == "GET" and (room_page or path == "/"):
                 allowed = user is not None
                 if allowed and room_page:
                     row, role = room_for_token(conn, room_page[1])
                     allowed = auth.membership(conn, row, role, user["id"]) == "member"
-                return 200, WEB.read_bytes() if allowed else auth_page(), "text/html; charset=utf-8"
+                return 200, account_page(WEB.read_bytes() if allowed else auth_page(), user), "text/html; charset=utf-8"
             if not match and not is_create:
                 raise RequestError(404, "Адрес не найден.")
             if user is None:
@@ -558,6 +652,16 @@ class Handler(BaseHTTPRequestHandler):
                 return 200, {"role": role, "membership": joined}
             if joined != "member":
                 raise RequestError(403, "Доступ к этой роли требует принятого приглашения вашим аккаунтом.")
+            if suffix == "/reminder" and method in ("GET", "PUT"):
+                member = (row["id"], role, user["id"])
+                if method == "PUT":
+                    due = reminder_date(self.parse_body(1024))
+                    conn.execute("UPDATE room_members SET due_date=? WHERE room_id=? AND role=? AND user_id=?",
+                                 (due, *member))
+                    return 200, {"due_date": due}
+                due = conn.execute("SELECT due_date FROM room_members WHERE room_id=? AND role=? AND user_id=?",
+                                   member).fetchone()["due_date"]
+                return 200, {"due_date": due}
             if suffix == "/party" and method == "PUT":
                 body = self.parse_body(8192)
                 conn.execute("BEGIN IMMEDIATE")

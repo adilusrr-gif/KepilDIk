@@ -3,6 +3,8 @@ import json
 import secrets
 from urllib.request import Request, urlopen
 
+# The synthetic demonstration accounts accept this specific edition.
+DEMO_TERMS_VERSION = "2026-12-02"
 
 class DemoSessions:
     def __init__(self, origin):
@@ -12,7 +14,8 @@ class DemoSessions:
         self.vendor_cookie = self.register("demo-provider")
 
     def register(self, login):
-        body = json.dumps({"login": login, "password": secrets.token_urlsafe(24)}).encode()
+        body = json.dumps({"login": login, "password": secrets.token_urlsafe(24),
+                           "accepted_terms_version": DEMO_TERMS_VERSION}).encode()
         request = Request(self.origin + "/api/auth/register", body, {"Content-Type": "application/json"})
         with urlopen(request, timeout=8) as response:
             return response.headers["Set-Cookie"].split(";", 1)[0]

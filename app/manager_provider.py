@@ -1,11 +1,14 @@
-"""Server-side adapters for the agreement manager's cloud APIs."""
+"""Server-side adapters for the agreement manager's local and cloud models."""
 
 import http.client
 import json
+import os
+import re
 import threading
+import time
 from functools import partial
 
-from llm_config import ConfigError, resolve_config
+from llm_config import ConfigError, MissingConfig, ModelConfig, resolve_config
 
 
 HOSTS = {
@@ -14,6 +17,10 @@ HOSTS = {
     "gemini": "generativelanguage.googleapis.com",
 }
 NAMES = {"openai": "OpenAI", "anthropic": "Anthropic", "gemini": "Google Gemini"}
+OLLAMA_MODEL = "qwen2.5:7b"
+_discovery_lock = threading.Lock()
+_ollama_available = False
+_discovery_expires = 0.0
 _inference_slot = threading.BoundedSemaphore(1)
 ANSWER_SCHEMA = {
     "type": "object",
@@ -67,12 +74,80 @@ def _post(config, path, headers, payload):
         conn.close()
 
 
-def provider_info():
+def _ollama_api(method, path, *, timeout, payload=None):
+    # Connect directly to the local process. Never use a proxy, redirect, or cloud fallback.
+    conn = http.client.HTTPConnection("127.0.0.1", 11434, timeout=timeout)
     try:
-        config = resolve_config()
+        body = json.dumps(payload, ensure_ascii=False).encode("utf-8") if payload is not None else None
+        conn.request(method, path, body=body, headers={"Content-Type": "application/json"})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ProviderUnavailable(f"Локальная модель Ollama вернула HTTP {response.status}. Попробуйте ещё раз.")
+        raw = response.read(262145)
+        if len(raw) > 262144:
+            raise ProviderUnavailable("Ответ локальной модели превысил ограничение размера.")
+        result = json.loads(raw)
+        if not isinstance(result, dict):
+            raise ValueError("expected an object")
+        return result
+    except (OSError, http.client.HTTPException, ValueError):
+        raise ProviderUnavailable("Локальная модель Ollama недоступна. Попробуйте ещё раз или выберите ответ по правилам.") from None
+    finally:
+        conn.close()
+
+
+def _has_local_model():
+    global _ollama_available, _discovery_expires
+    with _discovery_lock:
+        if time.monotonic() >= _discovery_expires:
+            try:
+                models = _ollama_api("GET", "/api/tags", timeout=0.4).get("models")
+                _ollama_available = isinstance(models, list) and any(
+                    isinstance(item, dict) and item.get("name") == OLLAMA_MODEL
+                    for item in models
+                )
+            except ProviderUnavailable:
+                _ollama_available = False
+            _discovery_expires = time.monotonic() + 15
+        return _ollama_available
+
+
+def _room_config():
+    if os.environ.get("AI_PROVIDER", "").strip().lower() != "ollama":
+        try:
+            return resolve_config()
+        except MissingConfig:
+            pass
+    if not _has_local_model():
+        raise ConfigError("Модель Qwen2.5 7B в локальной Ollama недоступна. Можно задать вопрос по правилам комнаты.")
+    return ModelConfig("ollama", OLLAMA_MODEL, "")
+
+
+def _provider_status(config):
+    if config.provider == "ollama":
+        return {"available": True, "id": "ollama", "local": True, "label": "Qwen2.5 7B"}
+    return {"available": True, "id": config.provider, "label": f"{NAMES[config.provider]} · {config.model}"}
+
+
+def cloud_provider_info():
+    """The document editor supports its existing cloud providers only."""
+    if os.environ.get("AI_PROVIDER", "").strip().lower() == "ollama":
+        return {"available": False, "id": None, "label": "",
+                "reason": "Локальная Ollama подключена к чату. Для подготовки документа через ИИ нужен облачный провайдер."}
+    try:
+        return _provider_status(resolve_config())
+    except MissingConfig:
+        return {"available": False, "id": None, "label": "",
+                "reason": "Для подготовки документа через ИИ требуется серверный ключ облачного провайдера."}
     except ConfigError as exc:
         return {"available": False, "id": None, "label": "", "reason": str(exc)}
-    return {"available": True, "id": config.provider, "label": f"{NAMES[config.provider]} · {config.model}"}
+
+
+def provider_info():
+    try:
+        return _provider_status(_room_config())
+    except ConfigError as exc:
+        return {"available": False, "id": None, "label": "", "reason": str(exc)}
 
 
 def _messages(context, history, question):
@@ -122,8 +197,25 @@ def _gemini(config, messages, system, schema, budget):
         return "".join(p["text"] for p in candidate["content"]["parts"] if "text" in p and not p.get("thought"))
 
 
+def _ollama(config, messages, system, schema, budget):
+    conversation = [{"role": "system", "content": system}, *messages]
+    budget = min(budget, 512)
+    # Qwen's byte-level tokenizer never needs more text tokens than UTF-8 bytes.
+    # Reserve space for role markers and the reply to protect the start of the contract.
+    required = budget + 128 + sum(len(m["content"].encode("utf-8")) + 16 for m in conversation)
+    window = next((n for n in (4096, 8192, 16384, 32768) if n >= required), None)
+    if window is None:
+        raise ProviderUnavailable("Редакция превышает окно локальной модели. Выберите ответ по правилам.")
+    response = _ollama_api("POST", "/api/chat", timeout=115, payload={
+        "model": config.model, "messages": conversation, "stream": False, "format": schema,
+        "options": {"temperature": 0, "num_ctx": window, "num_predict": budget},
+    })
+    if response.get("done") is True and response.get("done_reason") == "stop":
+        return response["message"]["content"]
+
+
 def structured_result(config, conversation, system, schema, budget):
-    generate = {"openai": _openai, "anthropic": _anthropic, "gemini": _gemini}[config.provider]
+    generate = {"openai": _openai, "anthropic": _anthropic, "gemini": _gemini, "ollama": _ollama}[config.provider]
     if not _inference_slot.acquire(blocking=False):
         raise ProviderUnavailable("Менеджер обрабатывает другой запрос. Попробуйте через несколько секунд.")
     try:
@@ -138,20 +230,97 @@ def structured_result(config, conversation, system, schema, budget):
         _inference_slot.release()
 
 
+_PRICE_NOUN = r"(?:сумм\w*|ставк\w*|цен(?:а|ы|у|е|ой|ам|ами|ах)?|стоимост\w*|бюджет\w*)"
+_PRICE_TOPIC = re.compile(r"\b(?:" + _PRICE_NOUN + r"\b|стоит\b|стоят\b|обойд[её]тся|сколько (?:заплат|получ|предлаг)|"
+                          r"оплат|расценк|аванс|предоплат|тенге|kzt\b)|₸", re.I)
+_TOTALS_TOPIC = re.compile(r"\b(?:итогов\w* сумм|общ\w* (?:сумм|стоимост|бюджет)|"
+                           r"(?:обе|обеих|обоих)\s+(?:предложенн\w*\s+)?(?:сумм|цен)|"
+                           r"сумм\w* (?:обоих предложен|предложили (?:заказчик и исполнитель|исполнитель и заказчик))|"
+                           r"сколько предлагает каждая сторон)", re.I)
+_SPECIFIC_PRICE = re.compile(r"\b(?:аванс|предоплат|неустойк|штраф|гарант|скидк|"
+                             r"(?:по|за) (?:позиц|отдельн|кажд|конкретн|работу\b)|за единиц|за одну|за один|ставк)", re.I)
+_RAW_MONEY = re.compile(r"₸|\b(?:KZT|тенге|тысяч\w*|миллион\w*|млн|тыс)\b", re.I)
+_NUMERIC_MONEY = re.compile(r"\d[\d\s.,]*\s*(?:₸|KZT\b|тенге\b|тыс|млн|миллион)|"
+                            r"(?:₸|\bKZT)\s*\d|\b" + _PRICE_NOUN +
+                            r"(?:\s+(?:заказчика|исполнителя|договора|по договору|за единицу|предложения|"
+                            r"составляет|составит|равна|равен|будет)){0,4}\s*[—–:=\-]?\s*\d", re.I)
+
+
+def _money_facts(context):
+    """Each reference renders an entire attributed fact, so a rate cannot masquerade as a total."""
+    facts = {}
+    if context.get("currency") != "KZT":
+        return facts
+
+    def add(key, label, amount):
+        if type(amount) is int and amount >= 0:
+            facts[key] = label + " — " + f"{amount:,}".replace(",", " ") + " ₸."
+
+    for role, owner in (("customer", "заказчика"), ("contractor", "исполнителя")):
+        offer = context.get(role, {})
+        add(role + "_total", f"Предложение {owner} по договору", offer.get("proposed_amount"))
+        for index, item in enumerate(offer.get("items", []), 1):
+            name = item["name"]
+            add(f"{role}_rate_{index}", f"Ставка {owner} за единицу по позиции «{name}»", item.get("rate"))
+            if type(item.get("rate")) is int and type(item.get("quantity")) is int:
+                add(f"{role}_line_{index}", f"Сумма {owner} по позиции «{name}»", item["rate"] * item["quantity"])
+    add("confirmed", "Итог, подтверждённый обеими сторонами", context.get("jointly_confirmed_amount"))
+    if "confirmed" not in facts:
+        add("matching", "Сумма совпадающих предложений до подтверждения", context.get("matching_terms_amount"))
+    return facts
+
+
+def _local_price_reply(config, conversation, context, question):
+    facts = _money_facts(context)
+    totals = _TOTALS_TOPIC.search(question) and not _SPECIFIC_PRICE.search(question)
+    instructions = ("\nТочную цену и её принадлежность печатает приложение. Напиши только содержательный комментарий "
+                    "по вопросу или короткий вопрос второй стороне. Не повторяй денежные суммы, валюты или числительные, "
+                    "даже словами. Не обещай скидок и не утверждай, что цена согласована, если нет подтверждения.")
+    fields = {"answer": {"type": "string", "pattern": "^[^0-9₸]+$"}}
+    if facts and not totals:
+        fields["prices"] = {"type": "array", "items": {"type": "string", "enum": list(facts)}}
+        instructions += (" В prices перечисли ключи цен, которые прямо отвечают на вопрос. Для иных условий, "
+                         "например размера аванса или гарантии, оставь prices пустым, если такой цены нет.")
+        conversation[-1]["content"] += "\nДоступные ценовые факты (JSON):\n" + json.dumps(facts, ensure_ascii=False)
+    schema = {"type": "object", "properties": fields, "required": list(fields), "additionalProperties": False}
+    result = structured_result(config, conversation, SYSTEM + instructions, schema, 512)
+    answer = result.get("answer")
+    if (set(result) != set(fields) or not isinstance(answer, str) or not 1 <= len(answer.strip()) <= 3600
+            or re.search(r"\d", answer) or _RAW_MONEY.search(answer)):
+        raise ProviderUnavailable("Не удалось сверить денежные значения ответа с договором. Уточните вопрос.")
+    if totals:
+        lines = [facts.get("customer_total", "Итог предложения заказчика пока не рассчитан."),
+                 facts.get("contractor_total", "Итог предложения исполнителя пока не рассчитан."),
+                 facts.get("confirmed", "Стороны пока не подтвердили итоговую сумму.")]
+    else:
+        refs = result.get("prices", [])
+        if not isinstance(refs, list) or any(not isinstance(ref, str) or ref not in facts for ref in refs):
+            raise ProviderUnavailable("Не удалось сопоставить цену с условиями договора. Уточните вопрос.")
+        lines = [facts[key] for key in dict.fromkeys(refs)]
+    rendered = "\n".join([*lines, answer.strip()])
+    if len(rendered) > 3600:
+        raise ProviderUnavailable("Ответ о ценах слишком длинный. Уточните, какую позицию нужно проверить.")
+    return rendered
+
+
 def _generate(config, context, history, question):
     conversation = _messages(context, history, question)
+    if config.provider == "ollama" and _PRICE_TOPIC.search(question):
+        return _local_price_reply(config, conversation, context, question)
     result = structured_result(config, conversation, SYSTEM, ANSWER_SCHEMA, 1600)
     answer = result.get("answer")
     if not isinstance(answer, str) or set(result) != {"answer"} or not 1 <= len(answer.strip()) <= 3600:
         raise ProviderUnavailable("Сервис вернул ответ неожиданного формата.")
     answer = answer.strip()
+    if config.provider == "ollama" and _NUMERIC_MONEY.search(answer):
+        raise ProviderUnavailable("Не удалось сверить денежные значения ответа с договором. Уточните вопрос о цене.")
     return answer
 
 
 def provider_session():
     """Bind the recipient and credentials once, even if the host rotates the key mid-request."""
     try:
-        config = resolve_config()
+        config = _room_config()
     except ConfigError as exc:
         raise ProviderUnavailable(str(exc)) from None
     return config.provider, partial(_generate, config)

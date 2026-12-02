@@ -1,7 +1,8 @@
-"""Provider contract tests. All calls terminate at a fake HTTPS connection."""
+"""Provider contract tests. HTTP and HTTPS transports terminate in-process."""
 
 import http.client
 import json
+import os
 from pathlib import Path
 import sys
 from types import SimpleNamespace
@@ -10,7 +11,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import manager_provider as provider
-from llm_config import ConfigError
+from llm_config import ConfigError, MissingConfig
 
 
 KEY = "test-credential-for-transport-only"
@@ -36,6 +37,7 @@ def generate_response(name, text, truncated=False):
 
 class CloudModelAdapter(unittest.TestCase):
     def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"AI_PROVIDER": ""}))
         self.config = self.enterContext(patch.object(provider, "resolve_config"))
         self.enterContext(patch("socket.create_connection", side_effect=AssertionError("Unexpected network access")))
         self.https = self.enterContext(patch.object(http.client, "HTTPSConnection"))
@@ -136,3 +138,132 @@ class CloudModelAdapter(unittest.TestCase):
                 self.respond(generate_response("openai", content))
                 with self.assertRaises(provider.ProviderUnavailable):
                     self.ask()
+
+
+class LocalRoomModel(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(patch.dict(os.environ, {"AI_PROVIDER": ""}))
+        self.cloud = self.enterContext(patch.object(provider, "resolve_config", side_effect=MissingConfig("нет ключа")))
+        self.enterContext(patch.object(provider, "_discovery_expires", 0.0))
+        self.enterContext(patch.object(provider, "_ollama_available", False))
+        self.enterContext(patch.object(http.client, "HTTPSConnection", side_effect=AssertionError("unexpected cloud call")))
+        self.http = self.enterContext(patch.object(http.client, "HTTPConnection"))
+        self.conn = self.http.return_value
+        self.response = self.conn.getresponse.return_value
+        self.response.status = 200
+        self.tags = {"models": [{"name": "bge-m3:latest"}, {"name": "qwen2.5:7b"}]}
+
+    def responses(self, *values):
+        self.response.read.side_effect = [json.dumps(value, ensure_ascii=False).encode() for value in values]
+
+    def test_discovers_once_then_uses_only_loopback_and_validates_answer_schema(self):
+        self.responses(self.tags, {"done": True, "done_reason": "stop",
+                                   "message": {"content": '{"answer":"Обсуждается редакция 4."}'}})
+        info = provider.provider_info()
+        self.assertEqual(info, {"available": True, "id": "ollama", "local": True, "label": "Qwen2.5 7B"})
+        self.assertEqual(provider.provider_info(), info)
+        self.assertFalse(provider.cloud_provider_info()["available"])
+        self.assertEqual(provider.answer_ai({"customer_rate": 8000}, [], QUESTION), "Обсуждается редакция 4.")
+        self.assertEqual([c.args for c in self.http.call_args_list], [("127.0.0.1", 11434)] * 2)
+        self.assertLess(self.http.call_args_list[-1].kwargs["timeout"], 135)
+        self.assertEqual([c.args for c in self.conn.request.call_args_list], [("GET", "/api/tags"), ("POST", "/api/chat")])
+        request = self.conn.request.call_args_list[-1]
+        self.assertNotIn("Authorization", request.kwargs["headers"])
+        data = json.loads(request.kwargs["body"])
+        self.assertEqual(data["model"], "qwen2.5:7b")
+        self.assertEqual(data["format"], provider.ANSWER_SCHEMA)
+        self.assertFalse(data["stream"])
+        self.assertIn(QUESTION, data["messages"][-1]["content"])
+        self.assertIn('"customer_rate":8000', data["messages"][-1]["content"])
+        self.assertEqual(data["messages"][0]["role"], "system")
+
+    def test_only_missing_cloud_configuration_allows_automatic_local_selection(self):
+        self.cloud.side_effect = ConfigError("Ошибка настроенного облачного провайдера.")
+        self.assertFalse(provider.provider_info()["available"])
+        with self.assertRaisesRegex(provider.ProviderUnavailable, "облачного"):
+            provider.provider_session()
+        self.http.assert_not_called()
+        with patch.dict(os.environ, {"AI_PROVIDER": "ollama"}):
+            self.responses(self.tags)
+            self.assertEqual(provider.provider_session()[0], "ollama")
+            self.assertFalse(provider.cloud_provider_info()["available"])
+
+    def test_missing_model_and_recovery_after_cache_expiration(self):
+        self.responses({"models": [{"name": "bge-m3:latest"}]}, self.tags)
+        with patch.object(provider.time, "monotonic", return_value=100):
+            self.assertFalse(provider.provider_info()["available"])
+            with self.assertRaises(provider.ProviderUnavailable):
+                provider.provider_session()
+        with patch.object(provider.time, "monotonic", return_value=116):
+            self.assertTrue(provider.provider_info()["local"])
+        self.assertEqual(self.conn.request.call_count, 2)
+
+    def test_failed_generation_is_not_retried_and_does_not_disable_the_rules(self):
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        for reply in (
+            {"done": True, "done_reason": "length", "message": {"content": '{"answer":"часть"}'}},
+            {"done": True, "done_reason": "stop", "message": {"content": '{"answer":123}'}},
+        ):
+            with self.subTest(reply=reply), self.assertRaises(provider.ProviderUnavailable):
+                self.responses(reply)
+                ask({}, [], QUESTION)
+        self.response.read.side_effect = TimeoutError()
+        with self.assertRaisesRegex(provider.ProviderUnavailable, "по правилам"):
+            ask({}, [], QUESTION)
+        self.assertEqual(self.conn.request.call_count, 4)
+
+    def test_oversized_context_is_rejected_before_generation(self):
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        with self.assertRaisesRegex(provider.ProviderUnavailable, "окно локальной"):
+            ask({"условия": "漢" * 11500}, [], QUESTION)
+        self.assertEqual(self.conn.request.call_count, 1)
+
+    def test_exact_proposal_totals_are_attributed_and_the_model_adds_its_own_question(self):
+        question = "Назови обе предложенные итоговые суммы за шесть карточек. Составь вопрос исполнителю."
+        context = {"currency": "KZT", "customer": {"proposed_amount": 48000}, "contractor": {"proposed_amount": 60000}}
+        comment = "Какую из предложенных цен вы готовы подтвердить?"
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        with patch.object(provider, "structured_result", return_value={"answer": comment}) as generate:
+            reply = ask(context, [], question)
+            self.assertIn("Предложение заказчика по договору — 48 000 ₸.", reply)
+            self.assertIn("Предложение исполнителя по договору — 60 000 ₸.", reply)
+            self.assertIn("пока не подтвердили", reply)
+            self.assertTrue(reply.endswith(comment))
+            generate.assert_called_once()
+        with patch.object(provider, "structured_result", return_value={"answer": comment}):
+            button = "Какие суммы предложили заказчик и исполнитель? Какую сумму они уже подтвердили?"
+            self.assertEqual(ask(context, [], button), reply)
+        for bad in ("Предлагаются 480,000 KZT и 600,000 KZT.", "Стороны предлагают 480000 и 600000.",
+                    "Цена — четыреста восемьдесят тысяч."):
+            with self.subTest(bad=bad), patch.object(provider, "structured_result", return_value={"answer": bad}):
+                with self.assertRaises(provider.ProviderUnavailable):
+                    ask(context, [], question)
+
+    def test_item_rates_and_advance_are_not_treated_as_joint_proposal_totals(self):
+        context = {"currency": "KZT", "customer": {"proposed_amount": 48000, "items": [
+            {"name": "Карточка", "rate": 8000, "quantity": 6}]}, "contractor": {"proposed_amount": 60000}}
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        with patch.object(provider, "structured_result", return_value={"prices": ["customer_rate_1"],
+                                                                       "answer": "Это предложение заказчика."}):
+            rate = ask(context, [], "Какая ставка заказчика за одну карточку?")
+            self.assertIn("Ставка заказчика за единицу по позиции «Карточка» — 8 000 ₸.", rate)
+            self.assertNotIn("48 000", rate)
+        with patch.object(provider, "structured_result", return_value={"prices": [], "answer": "Размер аванса пока не указан."}):
+            self.assertEqual(ask(context, [], "Какая общая сумма аванса?"), "Размер аванса пока не указан.")
+        with patch.object(provider, "structured_result", return_value={"prices": ["unknown"], "answer": "Это предложение."}):
+            with self.assertRaises(provider.ProviderUnavailable):
+                ask(context, [], "Какая ставка заказчика?")
+
+    def test_unsolicited_invented_prices_are_rejected_in_general_model_answers(self):
+        self.responses(self.tags)
+        _, ask = provider.provider_session()
+        with patch.object(provider, "structured_result", return_value={"answer": "Ставка заказчика — 480000."}):
+            with self.assertRaises(provider.ProviderUnavailable):
+                ask({}, [], QUESTION)
+        expected = "Стоимость пока обсуждается. Нужен PNG 1200×1200 и исходник."
+        with patch.object(provider, "structured_result", return_value={"answer": expected}):
+            self.assertEqual(ask({}, [], "Из чего состоит сценарий приёмки?"), expected)

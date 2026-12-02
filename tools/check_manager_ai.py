@@ -1,4 +1,4 @@
-"""Opt-in, billable API smoke test using a temporary, synthetic order."""
+"""Exercise the actual room model with a temporary synthetic order. Cloud providers may bill."""
 
 import json
 from pathlib import Path
@@ -39,18 +39,48 @@ def check(server):
     if not provider["available"]:
         raise SystemExit(provider.get("reason") or "Для проверки нужен серверный API-ключ.")
     start = time.monotonic()
-    reply = request(buyer + "/manager", "POST", {
+    payload = {
         "version": version, "request_id": "live-demo", "use_ai": True, "provider": provider["id"],
         "question": "Назови обе предложенные итоговые суммы за шесть карточек полными числами в тенге. Составь короткий вопрос исполнителю, чтобы согласовать цену.",
-    })["messages"][-1]
+    }
+    reply = request(buyer + "/manager", "POST", payload)["messages"][-1]
     seconds = time.monotonic() - start
     print(reply["answer"], flush=True)
-    numbers = re.sub(r"(?<=\d)[\s\u202f]+(?=\d)", "", reply["answer"])
-    if reply["mode"] != "ai" or not all(n in numbers for n in ("48000", "60000")):
+    amounts = {
+        int(re.sub(r"\D", "", literal))
+        for literal in re.findall(r"(?<!\d)\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?!\d)|\d+", reply["answer"])
+    }
+    if reply["mode"] != "ai" or reply["provider"] != provider["id"] or not {48000, 60000} <= amounts:
         raise AssertionError("В ответе модели не нашлись обе суммы из контрольного заказа.")
     if request(buyer) != before or request(vendor + "/manager")["messages"][-1]["id"] != reply["id"]:
         raise AssertionError("Нарушено общее состояние комнаты.")
-    print(f"Реальный ответ модели за {seconds:.1f} с. Обе суммы верны, ответ общий, условия сохранены.")
+    replay = request(buyer + "/manager", "POST", payload)["messages"]
+    if replay != [reply]:
+        raise AssertionError("Повтор изменил историю вопросов.")
+    print(f"{provider['label']} — {seconds:.1f} с. Обе суммы верны, ответ общий, условия сохранены.", flush=True)
+    if provider["id"] == "ollama":
+        start = time.monotonic()
+        acceptance = request(vendor + "/manager", "POST", {
+            **payload, "request_id": "live-acceptance",
+            "question": "В каком формате и какие файлы заказчик ожидает при сдаче по нашим условиям?",
+        })["messages"][-1]
+        print(acceptance["answer"], flush=True)
+        answer = acceptance["answer"].casefold()
+        if acceptance["mode"] != "ai" or "png" not in answer or "исход" not in answer:
+            raise AssertionError("Ответ о приёмке пропускает формат или исходные файлы.")
+        print(f"Критерии приёмки верны, ответ за {time.monotonic() - start:.1f} с.", flush=True)
+        start = time.monotonic()
+        deadline = request(buyer + "/manager", "POST", {
+            **payload, "request_id": "live-deadline",
+            "question": "Какая календарная дата сдачи зафиксирована в этом договоре?",
+        })["messages"][-1]
+        print(deadline["answer"], flush=True)
+        answer = deadline["answer"].casefold()
+        if deadline["mode"] != "ai" or not re.search(r"не\s+|нет\b|отсутств|уточн|неизвест", answer):
+            raise AssertionError("Модель не отметила, что в договоре отсутствует дата сдачи.")
+        if re.search(r"\b\d{1,4}[./-]\d{1,2}[./-]\d{1,4}\b|\b\d{1,2}\s+(?:январ|феврал|март|апрел|мая|июн|июл|август|сентябр|октябр|ноябр|декабр)", answer):
+            raise AssertionError("В ответе появилась календарная дата, отсутствующая в условиях.")
+        print(f"Отсутствие срока распознано за {time.monotonic() - start:.1f} с.", flush=True)
 
 
 if __name__ == "__main__":

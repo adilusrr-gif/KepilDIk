@@ -18,8 +18,11 @@ function screen() {
     removeAttribute(){} load(){}
   }
   let source=fs.readFileSync(path.join(__dirname,'../web/auth.js'),'utf8');
-  source=source.slice(0,source.indexOf('  let register = false;'))+'})();';
-  vm.runInNewContext(source,{document,Audio,window:{addEventListener(){}},location:{pathname:'/'},
+  const start=source.indexOf('  if (welcome) {');
+  const end=source.indexOf('    show(0);',start)+'    show(0);'.length;
+  assert.ok(start>=0 && end>start,'onboarding section must exist');
+  source='(() => {const byId=id=>document.getElementById(id); const welcome=byId("welcome"),gate=byId("auth-gate"),form={reset(){}}; let submitting=false,register=false; const maskPassword=()=>{},updateVideo=()=>{},setMode=()=>{};'+source.slice(start,end)+'}})();';
+  vm.runInNewContext(source,{document,Audio,window:{addEventListener(){}},location:{pathname:'/',hash:''},
     matchMedia:()=>({matches:false}),setTimeout:()=>1,clearTimeout(){}});
   return {node,clips,document};
 }

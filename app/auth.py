@@ -11,6 +11,7 @@ from http.cookies import CookieError, SimpleCookie
 
 SESSION_TTL = 12 * 60 * 60
 ITERATIONS = 600_000
+TERMS_VERSION = "2026-12-02"
 
 
 class AuthError(Exception):
@@ -26,15 +27,30 @@ def initialize(conn):
             salt BLOB NOT NULL, verifier BLOB NOT NULL, iterations INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS auth_sessions(
             token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES accounts(id), expires INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS account_terms_acceptances(
+            account_id INTEGER NOT NULL REFERENCES accounts(id), version TEXT NOT NULL,
+            accepted_at_utc INTEGER NOT NULL, PRIMARY KEY(account_id,version));
         CREATE TABLE IF NOT EXISTS room_members(
             room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL CHECK(role IN ('customer','contractor')),
             user_id INTEGER NOT NULL REFERENCES accounts(id), PRIMARY KEY(room_id,role), UNIQUE(room_id,user_id));
+        CREATE TABLE IF NOT EXISTS account_room_links(
+            room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL,
+            token TEXT UNIQUE NOT NULL, PRIMARY KEY(room_id,role));
         CREATE TABLE IF NOT EXISTS room_party_details(
             room_id INTEGER NOT NULL REFERENCES rooms(id), role TEXT NOT NULL CHECK(role IN ('customer','contractor')),
             name TEXT NOT NULL, signer TEXT NOT NULL, authority TEXT NOT NULL, PRIMARY KEY(room_id,role));
         CREATE TABLE IF NOT EXISTS auth_attempts(ip TEXT NOT NULL, stamp INTEGER NOT NULL);
         CREATE INDEX IF NOT EXISTS attempts_at ON auth_attempts(stamp);
     """)
+
+    for member in conn.execute("SELECT room_id, role FROM room_members").fetchall():
+        ensure_room_link(conn, member[0], member[1])
+
+
+def ensure_room_link(conn, room_id, role):
+    # Account navigation links never replace invitations and still require membership.
+    conn.execute("INSERT OR IGNORE INTO account_room_links(room_id,role,token) VALUES(?,?,?)",
+                 (room_id, role, secrets.token_urlsafe(32)))
 
 
 def throttle(conn, ip):
@@ -69,6 +85,8 @@ def current_user(conn, cookie):
 
 
 def credentials(conn, action, body, old_cookie):
+    if body.get("accepted_terms_version") != TERMS_VERSION:
+        raise AuthError(400, "Откройте актуальные условия платформы и подтвердите согласие с ними.")
     login, password = body.get("login"), body.get("password")
     if not isinstance(login, str) or not isinstance(password, str):
         raise AuthError(400, "Укажите логин и пароль.")
@@ -101,6 +119,8 @@ def credentials(conn, action, body, old_cookie):
         uid, login = row["id"], row["login"]
     token = secrets.token_urlsafe(32)
     now = int(time.time())
+    conn.execute("""INSERT INTO account_terms_acceptances(account_id, version, accepted_at_utc)
+                    VALUES(?,?,?) ON CONFLICT(account_id,version) DO NOTHING""", (uid, TERMS_VERSION, now))
     conn.execute("DELETE FROM auth_sessions WHERE expires<=? OR token_hash=?", (now, session_hash(old_cookie)))
     conn.execute("INSERT INTO auth_sessions VALUES(?,?,?)", (_hash(token), uid, now + SESSION_TTL))
     return {"id": uid, "login": login}, token
@@ -124,6 +144,7 @@ def join(conn, row, role, uid):
     if status == "denied":
         raise AuthError(403, "Эта роль недоступна вашему аккаунту.")
     if status == "member":
+        ensure_room_link(conn, row["id"], role)
         return
     if not conn.execute("SELECT 1 FROM room_members WHERE room_id=?", (row["id"],)).fetchone():
         # A legacy link-only room has no accountable approver. Keep the content for review.
@@ -134,6 +155,7 @@ def join(conn, row, role, uid):
             conn.execute("""UPDATE rooms SET qualification=?,version=version+1,customer_ok=0,contractor_ok=0
                             WHERE id=?""", (json.dumps(qualification, ensure_ascii=False), row["id"]))
     conn.execute("INSERT INTO room_members(room_id,role,user_id) VALUES(?,?,?)", (row["id"], role, uid))
+    ensure_room_link(conn, row["id"], role)
 
 
 def party_details(conn, room_id):

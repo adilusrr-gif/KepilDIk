@@ -1,20 +1,22 @@
 "use strict";
 
-(() => {
-  if (!isRoom) return;
-
+function initializeRoomChat() {
   const endpoint = apiPath + "/manager";
-  const panel = $("manager");
+  const panel = $("bot-panel");
+  const chatView = $("bot-chat-view");
+  const chatIsOpen = () => panel.open && !chatView.hidden;
   const question = $("manager-question");
   const useAI = $("manager-use-ai");
   const history = $("manager-history");
   const prompts = [
+    ["Сумма договора", "Какие суммы предложили заказчик и исполнитель? Какую сумму они уже подтвердили?"],
+    ["Критерии приёмки", "Какие критерии приёмки указаны для каждой работы в этом договоре?"],
     ["Следующий шаг", "Какой мой следующий шаг по договору?"],
     ["Спорные пункты", "Какие расхождения в предложениях нужно согласовать?"],
-    ["Приёмка", "Что проверить перед приёмкой результата?"],
     ["Формулировка", "Предложи формулировку для согласования спорного пункта."],
   ];
   let snapshot = null;
+  let preferLocalAI = true;
   let lastMessages = "";
   let reading = false;
   let posting = false;
@@ -35,13 +37,22 @@
   }
 
   function updateControls() {
-    const available = Boolean(snapshot?.provider?.available);
+    const provider = snapshot?.provider;
+    const available = Boolean(provider?.available);
     if (!available) useAI.checked = false;
     $("manager-ai-option").hidden = !available;
-    $("manager-provider-label").textContent = "Спросить через API" + (snapshot?.provider?.label ? " · " + snapshot.provider.label : "");
-    $("manager-disclosure").textContent = useAI.checked
-      ? "После отправки выбранный сервис получит вопрос, условия этой редакции и недавние сообщения, отправленные ему ранее. Вопрос и ответ увидят оба участника."
-      : (available ? "Сейчас выбран ответ по правилам." : (snapshot?.provider?.reason || "Сейчас доступен режим правил.")) + " Вопрос и ответ увидят оба участника.";
+    $("manager-provider-label").textContent = provider?.local
+      ? "Локальный ИИ · " + provider.label
+      : "Спросить " + (provider?.label || "облачный ИИ");
+    let disclosure = "Ответ по правилам текущей редакции договора.";
+    if (useAI.checked) {
+      disclosure = provider.local
+        ? "Модель на сервере KepilDik ответит по условиям текущей редакции этого договора с учётом недавней переписки с ней."
+        : "После отправки " + provider.label + " получит ваш вопрос, условия текущей редакции этого договора и недавние сообщения этой редакции, отправленные этому сервису.";
+    } else if (!available && provider?.reason) {
+      disclosure += " " + provider.reason;
+    }
+    $("manager-disclosure").textContent = disclosure + " Вопрос и ответ увидят обе стороны.";
     $("manager-send").textContent = posting ? "Готовим ответ…" : "Задать вопрос";
     $("manager-send").disabled = posting || !snapshot || !question.value.trim();
     question.readOnly = posting;
@@ -60,22 +71,29 @@
       const item = el("li", null, "manager-entry");
       const author = titleByRole[message.role];
       const older = message.version !== data.version;
+      let source = "Ответ по правилам";
+      if (message.mode === "ai") source = message.provider === "ollama" ? "Ответ локального ИИ" : "Ответ ИИ";
       item.append(
         el("div", author + (message.role === data.role ? " (вы)" : "") + " · редакция " +
           message.version + (older ? " · прежние условия" : ""), older ? "meta outdated" : "meta"),
         el("p", message.question),
-        el("p", message.mode === "ai" ? "Ответ ИИ" : "Ответ по правилам", "meta"),
+        el("p", source, "meta"),
         el("p", message.answer, "reply")
       );
       return item;
     });
     history.replaceChildren(...entries);
     $("manager-empty").hidden = entries.length > 0;
-    if (atEnd && panel.open) history.scrollTop = history.scrollHeight;
+    if (atEnd && chatIsOpen()) history.scrollTop = history.scrollHeight;
   }
 
   function render(data) {
-    if (snapshot?.provider?.id !== data.provider?.id) useAI.checked = false;
+    const provider = data.provider;
+    if (provider?.available && provider.local) {
+      useAI.checked = preferLocalAI;
+    } else if (snapshot?.provider?.id !== provider?.id || snapshot?.provider?.label !== provider?.label) {
+      useAI.checked = false;
+    }
     snapshot = data;
     $("manager-summary").textContent = data.guide.summary;
     $("manager-role-guide").textContent = data.role === "customer"
@@ -147,7 +165,7 @@
         note("manager-note", error.message + " Вопрос сохранён в поле. Сверьте редакцию перед повторной отправкой.", true);
       } else {
         $("manager-fallback").hidden = !(error.status === 503 && input.use_ai);
-        note("manager-note", error.message, true);
+        note("manager-note", error.message + " Ваш вопрос остался в поле ввода.", true);
       }
     } finally {
       posting = false;
@@ -161,24 +179,30 @@
     updateControls();
   });
   useAI.addEventListener("change", () => {
+    if (snapshot?.provider?.local) preferLocalAI = useAI.checked;
     $("manager-fallback").hidden = true;
     updateControls();
   });
   $("manager-fallback").addEventListener("click", () => {
     useAI.checked = false;
+    if (snapshot?.provider?.local) preferLocalAI = false;
     send();
   });
   $("manager-form").addEventListener("submit", event => {
     event.preventDefault();
     send();
   });
-  panel.addEventListener("toggle", () => { if (panel.open) reload(); });
+  document.addEventListener("bot-chat-opened", reload);
   document.addEventListener("room-state-changed", () => {
     roomChanged = true;
     reload();
   });
   document.addEventListener("visibilitychange", () => { if (!document.hidden) reload(); });
-  setInterval(() => { if (panel.open && !document.hidden) reload(); }, 3000);
-  panel.hidden = false;
+  setInterval(() => { if (chatIsOpen() && !document.hidden) reload(); }, 3000);
   reload();
-})();
+}
+
+if (isRoom) {
+  if ($("bot-chat-view")) initializeRoomChat();
+  else document.addEventListener("bot-chat-ready", initializeRoomChat, {once:true});
+}

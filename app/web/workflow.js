@@ -21,7 +21,7 @@
   async function loadProvider() {
     if (!$("wf-panel").open) return;
     try {
-      provider = (await api(apiPath + "/manager")).provider;
+      provider = await api(apiPath + "/workflow/provider");
       $("wf-provider").textContent = provider.available
         ? "При генерации текст из поля выше будет отправлен в " + provider.label + ". Фото и PDF обрабатываются на сервере приложения."
         : (provider.reason || "На сервере не подключён API.") + " Распознанный текст можно использовать вручную.";
